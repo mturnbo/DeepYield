@@ -314,6 +314,18 @@ func test_queue_change_rebuilds_rows() -> void:
 	assert_eq(panel._queue_rows, ["Frame piece"])
 
 
+func test_panel_leaves_the_side_panel_clear_when_a_fleet_row_is_long() -> void:
+	var hud: Node = game.get_node("UI/Hud")
+	var ship: MiningShip = game.state.fleet.ships[0]
+	ship.state = "docked"
+	ship.waiting_for_room = true
+	hud.refresh()
+	panel.open(ids["factory"])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_lt(panel.get_global_rect().end.x, hud._side_panel.get_global_rect().position.x)
+
+
 func test_assembly_panel_with_a_long_queue_stays_inside_the_window() -> void:
 	get_tree().root.size = Vector2i(1152, 648)
 	await get_tree().process_frame

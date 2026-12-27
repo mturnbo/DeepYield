@@ -8,6 +8,8 @@ const MINT := Color("7fe8cb")
 const GOLD := Color("f2c96b")
 const RED := Color("e5534b")
 const BAR_GAP := 4.0
+const SIDE_GAP := 12.0
+const WIDTH := 236.0
 const PANEL_CHROME := 16.0
 const BOTTOM_MARGIN := 12.0
 const STOCK_KEYS := {
@@ -148,7 +150,10 @@ func refresh() -> void:
 
 
 func _fit_to_window() -> void:
-	var top: float = _game.get_node("UI/Hud").bar_bottom() + BAR_GAP
+	var hud: Node = _game.get_node("UI/Hud")
+	offset_right = hud.side_panel_left() - SIDE_GAP
+	offset_left = offset_right - WIDTH
+	var top: float = hud.bar_bottom() + BAR_GAP
 	var available := get_viewport().get_visible_rect().size.y - top - BOTTOM_MARGIN - PANEL_CHROME
 	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, available)
 

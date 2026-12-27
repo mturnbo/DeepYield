@@ -293,6 +293,25 @@ func test_popup_stays_inside_the_window_with_scrolling_body() -> void:
 	assert_lte(popup.get_global_rect().end.y, get_viewport().get_visible_rect().size.y)
 
 
+func test_popup_leaves_the_side_panel_clear_when_a_fleet_row_is_long() -> void:
+	_ship().waiting_for_room = true
+	hud.refresh()
+	popup.open(0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_lt(popup.get_global_rect().end.x, hud._side_panel.get_global_rect().position.x)
+
+
+func test_open_popup_moves_aside_when_a_fleet_row_gets_longer() -> void:
+	popup.open(0)
+	await get_tree().process_frame
+	_ship().waiting_for_room = true
+	game.stepped.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_lt(popup.get_global_rect().end.x, hud._side_panel.get_global_rect().position.x)
+
+
 func test_popup_and_module_panel_exclude_each_other() -> void:
 	var panel: Node = game.get_node("UI/ModulePanel")
 	Helpers.place_starter(game.state)

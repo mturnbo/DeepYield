@@ -43,6 +43,11 @@ func bar_bottom() -> float:
 	return _top_bar.offset_top + maxf(_top_bar.size.y, _top_bar.get_combined_minimum_size().y)
 
 
+func side_panel_left() -> float:
+	var width := maxf(_side_panel.offset_right - _side_panel.offset_left, _side_panel.get_combined_minimum_size().x)
+	return _side_panel.offset_right - width
+
+
 func _ready() -> void:
 	_game = get_parent().get_parent()
 	_build_top_bar()
