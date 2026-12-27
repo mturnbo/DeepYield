@@ -18,6 +18,7 @@ const BAY_COUNT := 4
 const DOOR_OPEN_PROGRESS := 0.15
 const FADE_START := 0.2
 const FADE_END := 0.3
+const DOOR_SHIFT_SPEED := 30.0
 
 var _game: Node
 var _platform: Node
@@ -25,6 +26,7 @@ var _ships := {}
 var _chunks := {}
 var _fades := {}
 var _last_bay := {}
+var _landing_doors := {}
 var _time := 0.0
 
 
@@ -84,6 +86,7 @@ func _on_run_started() -> void:
 	_chunks.clear()
 	_fades.clear()
 	_last_bay.clear()
+	_landing_doors.clear()
 
 
 func _process(delta: float) -> void:
@@ -94,7 +97,9 @@ func _process(delta: float) -> void:
 	for ship in state.fleet.ships:
 		if ship.state == "docked":
 			_last_bay[ship.id] = ship.bay
-		_update_ship(state, dock, ship)
+		if ship.state != "inbound":
+			_landing_doors.erase(ship.id)
+		_update_ship(state, dock, ship, delta)
 	if dock != null:
 		for bay in BAY_COUNT:
 			if door_wanted(state.fleet.ships, _last_bay, _game.sub_hour, bay):
@@ -119,7 +124,7 @@ func _first_model(kind: String) -> Node3D:
 	return _platform.model_of(built[0].id)
 
 
-func _update_ship(state: GameState, dock: Node3D, ship: MiningShip) -> void:
+func _update_ship(state: GameState, dock: Node3D, ship: MiningShip, delta: float) -> void:
 	var node := _ship_node(ship.id)
 	if dock == null:
 		node.visible = false
@@ -134,7 +139,7 @@ func _update_ship(state: GameState, dock: Node3D, ship: MiningShip) -> void:
 			var door := _door_world(dock, _last_bay.get(ship.id, 0))
 			fade = _fly(node, door, _destination_point(ship.destination), progress)
 		"inbound":
-			var door := _door_world(dock, maxi(free_bay(state.fleet.ships), 0))
+			var door := _landing_door(dock, state.fleet.ships, ship.id, delta)
 			fade = _fly(node, _inbound_start(dock, ship), door, progress)
 		"towing":
 			fade = _fly(node, _destination_point("comet"), _plant_point(dock), progress)
@@ -159,6 +164,12 @@ func _ship_node(id: int) -> Node3D:
 
 func _door_world(dock: Node3D, bay: int) -> Vector3:
 	return dock.to_global(dock.door_position(bay)) + Vector3(0, SHIP_LIFT, 0)
+
+
+func _landing_door(dock: Node3D, ships: Array[MiningShip], id: int, delta: float) -> Vector3:
+	var door := _door_world(dock, maxi(free_bay(ships), 0))
+	_landing_doors[id] = _landing_doors.get(id, door).move_toward(door, DOOR_SHIFT_SPEED * delta)
+	return _landing_doors[id]
 
 
 func _destination_point(destination: String) -> Vector3:
