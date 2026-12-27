@@ -8,8 +8,8 @@ const MODEL_SCRIPTS := {
 	"ship_dock": "res://design/modules/ship_dock.gd",
 	"fusion_generator": "res://design/modules/fusion_generator.gd",
 	"refinery": "res://design/modules/refinery.gd",
-	"factory": "res://game/view/placeholder_module.gd",
-	"assembly": "res://game/view/placeholder_module.gd",
+	"factory": "res://design/modules/factory.gd",
+	"assembly": "res://design/modules/assembly.gd",
 	"gas_storage": "res://design/modules/gas_storage.gd",
 	"metal_storage": "res://design/modules/metal_storage.gd",
 	"electrolysis_plant": "res://design/modules/electrolysis_plant.gd",
@@ -121,8 +121,6 @@ func make_model(kind: String) -> Node3D:
 	model.set_script(load(MODEL_SCRIPTS[kind]))
 	if kind == "ship_dock":
 		model.demo_cycle = false
-	if kind == "factory" or kind == "assembly":
-		model.top_style = kind
 	return model
 
 

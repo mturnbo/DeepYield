@@ -48,3 +48,10 @@ func test_no_bundles_are_left_once_the_ships_pieces_are_all_used() -> void:
 	state.balance["start"]["frame_pieces"] = 10
 	Helpers.place_starter(state)
 	assert_eq(PlatformView.frame_bundles_present(state), 0)
+
+
+func test_factory_and_assembly_use_their_own_models() -> void:
+	var view: Node3D = autofree(PlatformView.new())
+	for kind in ["factory", "assembly"]:
+		var model: Node3D = autofree(view.make_model(kind))
+		assert_eq(model.get_script().resource_path, "res://design/modules/%s.gd" % kind)
