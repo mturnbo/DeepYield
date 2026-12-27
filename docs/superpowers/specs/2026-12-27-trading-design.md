@@ -18,8 +18,8 @@ about growing a business you don't fully own yet.
 ## Goals
 
 - You build a trade port, call a freighter when prices look good, and trade by hand.
-- The crew costs money every hour, so not trading isn't an option.
-- You owe the full 150,000 cr loan. Paying it off is the big milestone of a good run.
+- Running the platform costs money every hour, so not trading isn't an option.
+- You owe the full loan of 150 billion cr. Paying it off is the big milestone of a good run.
 - A run ends when you sell the station or the platform collapses.
 - Four ships aren't enough to keep up with the loan. You have to grow.
 
@@ -59,11 +59,25 @@ about growing a business you don't fully own yet.
 
 ## Decided in conversation
 
-- The full 150,000 cr loan, not a shorter one.
+- The full loan, not a shorter one.
+- A loan of 150 billion cr. The canvas had 150,000, which is far too little for a space
+  mining operation.
 - You trade by hand on a screen that pauses the game.
-- When you can't pay the crew, The Big Space Corporation pays them and adds the cost to
-  your loan, plus the same 20% fee.
+- When you can't pay the crew and running costs, The Big Space Corporation pays and adds
+  the cost to your loan, plus the same 20% fee.
 - Two steps, with saving built before both.
+
+## The size of a credit
+
+Every amount on the canvas is multiplied by 1,000,000, so the loan is 150 billion cr and
+nothing about the balance changes.
+
+- Amounts are shown short, with three digits: 150 B, 4.20 B, 392 M.
+- `balance.json` holds money in millions, so its numbers match the canvas tables.
+- At this scale, 1 cr an hour per person would become a salary of 1 million an hour. So
+  that charge becomes the platform's **running costs**: upkeep, insurance, transport and
+  company services, with pay and food as a small part. It's still counted per crew
+  member **(my call)**.
 
 ---
 
@@ -89,7 +103,7 @@ about growing a business you don't fully own yet.
 - Hydrogen, helium and nitrogen are sold straight from storage at the base price.
 - Argon, ice, module parts and frame pieces can't be sold **(my call)**.
 - Prices are always visible in the trade port's panel, each with how far it is above or
-  below normal, for example "Platinum 392 cr, 9% above normal".
+  below normal, for example "Platinum 392 M, 9% above normal".
 
 ### A limit on refined metal
 
@@ -111,7 +125,7 @@ most 60 u of each refined metal, and the refinery skips a metal that's at its li
 - You call from the trade port's panel. It's refused, with the reason shown, when:
   - the trade port isn't running;
   - a freighter is already on its way or docked;
-  - what you have above your keep amounts is worth less than 3,000 cr at today's prices.
+  - what you have above your keep amounts is worth less than 3 B cr at today's prices.
 - It arrives 40–60 hours later, and the alerts count down.
 - It still comes if your stock drops after the call. It can't be cancelled
   **(my call)**.
@@ -125,16 +139,16 @@ doesn't move until you trade or send the freighter away. The game then goes back
 speed it was at.
 
 ```
-FREIGHTER DOCKED                       Cash 4,200 cr
+FREIGHTER DOCKED                       Cash 4.20 B
 SELL            have   keep   sell   price    total
-Platinum          14      4     10     360    3,600
-Nickel            40     10     30      33      990
-Helium            60      0     60      14      840
+Platinum          14      4     10   360 M   3.60 B
+Nickel            40     10     30    33 M    990 M
+Helium            60      0     60    14 M    840 M
 BUY             aboard              price     buy
-Module parts      10                 130        2     260
-Robots             1                 500        0       0
-Crew share (5%)                                     - 272
-Cash after                                          9,098
+Module parts      10                 130 M        2    260 M
+Robots             1                 500 M        0        0
+Crew share (5%)                                      - 272 M
+Cash after                                            9.10 B
                               [Trade]  [Send away]
 ```
 
@@ -152,20 +166,21 @@ Cash after                                          9,098
 
 Decided when it docks **(my call for the amounts and prices)**:
 
-- **Module parts:** 5–15, at 130 cr. Making one is cheaper, at about 100 cr of metal.
-- **Robots:** 0–2, at 500 cr.
+- **Module parts:** 5–15, at 130 M cr. Making one is cheaper, at about 100 M of
+  metal.
+- **Robots:** 0–2, at 500 M cr.
 - **Three materials** picked at random from hydrogen, nitrogen, argon, iron, nickel,
   magnesium, silicon and aluminum: 10–20 u of each, at twice the price you'd sell at.
-  Argon costs 40 cr. Metals arrive refined.
+  Argon costs 40 M cr. Metals arrive refined.
 
 This is a rescue when you're short, not a way to skip mining.
 
 ### Money
 
-- You start with 12,000 cr, and crew costs are charged every hour from the start.
-- Each crew member costs 1 cr an hour in salary and 0.5 cr in food and entertainment.
-  For 12 crew that's 18 cr an hour, so the starting cash lasts about 670 hours. The food
-  part rises with supply prices.
+- You start with 12 B cr, and running costs are charged every hour from the start.
+- Running costs are 1.5 M cr an hour for each crew member. For 12 crew that's 18 M an
+  hour, so the starting cash lasts about 670 hours. A third of the cost is supplies and
+  rises with supply prices.
 - In this step there's no loan. If cash runs out, the balance goes below zero and you
   can't buy anything until it's back above. Nothing else happens.
 - The run still ends with the survival win.
@@ -193,15 +208,15 @@ next to the arrival ship and the small mining ships.
 
 ### Payments
 
-- You owe 150,000 cr from the start: 125,000 plus a flat 20% fee, with no interest.
+- You owe 150 B cr from the start: 125 B plus a flat 20% fee, with no interest.
 - A payment is due every 250 hours. The first is at hour 750, one period after the
   500-hour grace period **(my call)**.
 
 | Due at hour | Minimum |
 |---|---|
-| 750–1,500 | 1,000 cr |
-| 1,750–3,000 | 2,000 cr |
-| 3,250 on | 4,000 cr |
+| 750–1,500 | 1 B cr |
+| 1,750–3,000 | 2 B cr |
+| 3,250 on | 4 B cr |
 
 - The minimum is taken automatically. The last payment is only what's left.
 - You can pay extra at any time from the loan panel. Extra doesn't count toward the next
@@ -213,19 +228,19 @@ next to the arrival ship and the small mining ships.
 - **The loan:** if cash is below the minimum when it's due, nothing is taken and The Big
   Space Corporation takes 3% of the platform. The debt stays the same. Your share can't
   go below 0%.
-- **The crew:** any hour you can't cover, The Big Space Corporation covers the missing
+- **Running costs:** any hour you can't cover, The Big Space Corporation covers the missing
   part and adds it to the loan plus 20%. Cash stays at zero. An alert shows how much has
   been added.
 
 ### After the loan
 
 - Paying it off shows a message, and the run carries on.
-- If you own less than 100%, the 4,000 cr payments continue and buy your share back at
-  the platform's current value: at a value of 100,000 cr, 4,000 cr buys 4%. You can pay
+- If you own less than 100%, the 4 B payments continue and buy your share back at
+  the platform's current value: at a value of 100 B, 4 B buys 4%. You can pay
   extra here too. Missing one still costs 3%. The last
   payment is only what's needed to reach 100%.
 - At 100% ownership with no debt, payments stop.
-- If the crew later goes unpaid, the loan opens again for that amount, at 4,000 cr a
+- If you can't cover running costs later, the loan opens again for that amount, at 4 B a
   payment **(my call)**. Debt is always paid before shares.
 
 ### What the platform is worth
@@ -234,12 +249,12 @@ The canvas formula, with values that are **(my call)**:
 
 | Part | Counts as |
 |---|---|
-| Each module, not counting junctions | 4,000 cr |
-| Each mining ship | 2,000 cr × its condition |
-| Each robot | 500 cr |
+| Each module, not counting junctions | 4 B cr |
+| Each mining ship | 2 B cr × its condition |
+| Each robot | 500 M cr |
 | All stock you could sell, ignoring keep amounts | Today's prices |
 | Cash | Its amount |
-| Recent profit | Sales minus crew costs and purchases over the last 1,000 hours, never below zero; loan payments don't count |
+| Recent profit | Sales minus the crew's share, running costs and purchases over the last 1,000 hours, never below zero; loan payments don't count |
 
 **Sale price** = (value − what you owe) × your share, never below zero.
 
@@ -259,7 +274,7 @@ The canvas formula, with values that are **(my call)**:
 - **Top bar:** what you owe, or your share once the loan is paid. Clicking it opens the
   loan panel.
 - **Loan panel:** owed, next payment and when, your share, platform value, sale price
-  today, and buttons to pay 1,000, 5,000 or everything you can.
+  today, and buttons to pay 1 B, 5 B or everything you can.
 - **Checklist:** "Pay off the loan".
 
 ---
@@ -304,7 +319,7 @@ It started payments at hour 500, a little stricter than this design. It left out
 
 **Step 2**
 - A scripted run with 8 ships pays off the loan inside the tuning target.
-- A scripted run that never trades misses payments, loses shares and has crew costs
+- A scripted run that never trades misses payments, loses shares and has running costs
   added to its loan, without ending.
 - Selling the station gives the price shown before confirming.
 - A run saved in the middle of a freighter visit, or with shares lost, continues the same
