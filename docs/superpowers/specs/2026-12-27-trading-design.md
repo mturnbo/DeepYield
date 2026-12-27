@@ -1,5 +1,7 @@
 # Trading: design
 
+Approved by the project owner on 2026-12-27.
+
 Linear: MTU-103. Builds on the survival prototype
 ([its spec](2026-11-07-playable-prototype-design.md)) and the canvas pages
 [Economy](../../design/economy.md), [Materials](../../design/materials.md) and
