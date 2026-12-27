@@ -184,3 +184,48 @@ func test_no_dock_running_means_holding() -> void:
 	assert_eq(ship.state, "holding")
 	fleet.step(true, storage, stock, {}, Callable())
 	assert_eq(ship.state, "docked")
+
+
+func test_ships_leave_the_dock_two_hours_apart() -> void:
+	var state := _built_starter()
+	for ship in state.fleet.ships:
+		state.assign_ship(ship.id, "asteroids", ["iron"])
+	var left_at := {}
+	for hour in range(1, 11):
+		state.step()
+		for ship in state.fleet.ships:
+			if ship.state == "outbound" and not left_at.has(ship.id):
+				left_at[ship.id] = hour
+	assert_eq(left_at, {0: 1, 1: 3, 2: 5, 3: 7})
+
+
+func test_ships_on_the_same_route_stay_apart_over_many_trips() -> void:
+	var state := _built_starter()
+	for ship in state.fleet.ships:
+		state.assign_ship(ship.id, "asteroids", ["iron"])
+	var together := 0
+	for hour in 400:
+		state.storage.take("iron", 100.0)
+		state.step()
+		var flying := {}
+		for ship in state.fleet.ships:
+			if ship.state != "outbound" and ship.state != "inbound":
+				continue
+			var spot := [ship.state, ship.hours_left]
+			if flying.has(spot):
+				together += 1
+			flying[spot] = true
+	assert_eq(together, 0, "hours with two ships at the same point of the same leg")
+
+
+func test_an_ice_trip_does_not_wait_for_the_launch_gap() -> void:
+	var fleet := Fleet.new(Balance.load_default(), 3)
+	var storage := Storage.new(Balance.load_default()["storage"])
+	var stock := Stock.new()
+	for ship in fleet.ships:
+		ship.assignment = {"site": "nebula", "materials": ["hydrogen"]}
+	fleet.ship(1).ice_order = 1000
+	fleet.step(true, storage, stock, {"distance": 1.0}, Callable())
+	assert_eq(fleet.ship(0).state, "outbound")
+	assert_eq(fleet.ship(1).state, "ice_outbound")
+	assert_eq(fleet.ship(2).state, "docked")
