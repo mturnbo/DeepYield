@@ -1,6 +1,7 @@
 extends GutTest
 
 const FleetView = preload("res://game/view/fleet_view.gd")
+const Helpers = preload("res://test/sim/helpers.gd")
 
 
 func _ship(id: int, state: String, bay := -1, hours_left := 0, hours_total := 0, docked_hours := 0) -> MiningShip:
@@ -72,3 +73,30 @@ func test_door_opens_for_the_bay_an_inbound_ship_will_take() -> void:
 func test_door_stays_closed_for_an_inbound_ship_still_far_away() -> void:
 	var ships: Array[MiningShip] = [_ship(0, "inbound", -1, 3, 6)]
 	assert_false(FleetView.door_wanted(ships, {}, 0.0, 0))
+
+
+func test_returning_ship_does_not_jump_when_its_bay_is_taken() -> void:
+	var game: Node = add_child_autofree(load("res://game/main.tscn").instantiate())
+	Helpers.place_starter(game.state)
+	Helpers.finish_construction(game.state)
+	game.stepped.emit()
+	var view: Node = game.get_node("FleetView")
+	var first: MiningShip = game.state.fleet.ships[0]
+	var second: MiningShip = game.state.fleet.ships[1]
+	first.state = "working"
+	second.state = "inbound"
+	second.destination = "asteroids"
+	second.bay = -1
+	second.hours_total = 22
+	second.hours_left = 3
+	view._process(0.016)
+	var before: Vector3 = view._ships[1].position
+	first.state = "docked"
+	first.bay = 0
+	view._process(0.016)
+	assert_lt(before.distance_to(view._ships[1].position), 1.0, "sideways jump in one frame")
+	for i in 100:
+		view._process(0.016)
+	var door: Vector3 = view._door_world(view._first_model("ship_dock"), 1)
+	var start: Vector3 = view._destination_point("asteroids")
+	assert_almost_eq(view._ships[1].position, start.lerp(door, 19.0 / 22.0), Vector3.ONE * 0.01)

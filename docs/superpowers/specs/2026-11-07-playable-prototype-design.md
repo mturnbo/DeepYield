@@ -197,7 +197,9 @@ for the prototype, to be confirmed or changed.
   the canvas proposes:
   - nebula: 18 h out, 10 h mining, 18 h back;
   - asteroids: 22 h out, 12 h mining, 22 h back;
-  - then about 4 h in the dock to unload and recharge.
+  - then about 4 h in the dock to unload and recharge;
+  - ships leave on mining trips at least 2 h apart, so they don't fly in lockstep.
+    Ice trips don't wait.
 - Wear **(my call)**: condition starts at 100%; each trip takes 2% (nebula), 4%
   (asteroids) or 1% (comet). Load is 20 u × condition (rounded down), and travel
   takes up to 50% longer as condition falls to zero.

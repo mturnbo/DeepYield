@@ -25,7 +25,7 @@
   "mining": {"load": 20, "caps": {"argon": 1, "platinum": 2, "palladium": 3},
              "nebula": {"materials": ["hydrogen", "helium", "nitrogen", "argon"], "max": 3, "out": 18, "work": 10, "back": 18, "wear": 0.02},
              "asteroids": {"materials": ["iron", "nickel", "magnesium", "silicon", "aluminum", "platinum", "palladium"], "max": 2, "out": 22, "work": 12, "back": 22, "wear": 0.04},
-             "dock_hours": 4, "bays": 4, "max_slowdown": 0.5},
+             "dock_hours": 4, "launch_gap": 2, "bays": 4, "max_slowdown": 0.5},
   "comets": {"first_arrival": [400, 600], "gap": [1500, 2500], "in_reach": 200, "forecast": 400, "distance": [1.0, 2.0],
              "out": 30, "carve": 10, "tow_divisor": 6000, "chunks": [1000, 2000, 3000], "cradle": 3000, "wear": 0.01, "passes": 12},
   "life": {"plant_capacity": 32, "habitat_beds": 20, "people_per_ice": 12, "person_hours_per_nitrogen": 100},

@@ -5,11 +5,13 @@ var ships: Array[MiningShip] = []
 var _mining: Dictionary
 var _comets: Dictionary
 var _dock_has_run := false
+var _hours_since_launch := 0
 
 
 func _init(balance: Dictionary, count: int) -> void:
 	_mining = balance["mining"]
 	_comets = balance["comets"]
+	_hours_since_launch = int(_mining["launch_gap"])
 	for index in count:
 		add_ship()
 
@@ -37,6 +39,7 @@ func waiting_count() -> int:
 
 
 func step(dock_running: bool, storage: Storage, stock: Stock, comet: Dictionary, delivery: Callable) -> void:
+	_hours_since_launch += 1
 	if dock_running and not _dock_has_run:
 		_dock_has_run = true
 		for each_ship in ships:
@@ -76,6 +79,8 @@ func _step_docked(ship_now: MiningShip, storage: Storage, stock: Stock, comet: D
 		return
 	if ship_now.assignment.is_empty() and ship_now.next_assignment.is_empty():
 		return
+	if _hours_since_launch < int(_mining["launch_gap"]):
+		return
 	_depart(ship_now)
 
 
@@ -95,6 +100,7 @@ func _unload(ship_now: MiningShip, storage: Storage, stock: Stock) -> void:
 
 
 func _depart(ship_now: MiningShip) -> void:
+	_hours_since_launch = 0
 	if not ship_now.next_assignment.is_empty():
 		ship_now.assignment = ship_now.next_assignment
 		ship_now.next_assignment = {}
@@ -125,6 +131,7 @@ func _step_trip(ship_now: MiningShip, dock_running: bool) -> void:
 
 
 func _depart_for_ice(ship_now: MiningShip, comet: Dictionary) -> void:
+	_hours_since_launch = 0
 	ship_now.chunk = ship_now.ice_order
 	ship_now.ice_order = 0
 	ship_now.destination = "comet"
