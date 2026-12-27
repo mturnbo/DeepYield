@@ -74,10 +74,27 @@ nothing about the balance changes.
 
 - Amounts are shown short, with three digits: 150 B, 4.20 B, 392 M.
 - `balance.json` holds money in millions, so its numbers match the canvas tables.
-- At this scale, 1 cr an hour per person would become a salary of 1 million an hour. So
-  that charge becomes the platform's **running costs**: upkeep, insurance, transport and
-  company services, with pay and food as a small part. It's still counted per crew
-  member **(my call)**.
+- Crew pay does not scale with it. See below.
+
+### What the crew earns
+
+Decided by the project owner: someone who earns 100–200 million cr from this venture
+counts as rich, so that's what a crew member makes over a good run, up to paying off the
+loan. The split is **(my call)**:
+
+- **Pay:** 5,000 cr an hour each, about 32 M over 6,500 hours.
+- **Profit share:** 0.5% of every sale, split among the crew. The loan takes about
+  280–330 B of sales to pay off, so that's 115–140 M each for a crew of 12.
+
+In the model runs that comes to about 130–170 M each. A run that goes on long after the
+loan pays more.
+
+The rest of what the canvas charged as salaries, food and profit share still has to be
+paid, or the balance changes. It goes to other things:
+
+- **Running costs:** upkeep, insurance, transport and company services, counted per crew
+  member. Pay and food are a very small part of it.
+- **Freighter fee:** 4.5% of every sale.
 
 ---
 
@@ -147,7 +164,8 @@ Helium            60      0     60    14 M    840 M
 BUY             aboard              price     buy
 Module parts      10                 130 M        2    260 M
 Robots             1                 500 M        0        0
-Crew share (5%)                                      - 272 M
+Freighter fee (4.5%)                                 - 244 M
+Crew share (0.5%)                                     - 27 M
 Cash after                                            9.10 B
                               [Trade]  [Send away]
 ```
@@ -156,7 +174,7 @@ Cash after                                            9.10 B
   0 to all you have, even below the keep amount.
 - "Buy" starts at 0.
 - Prices are those of the hour it docks, and don't change while it's there.
-- The crew's share is 5% of what you sell.
+- The freighter's fee is 4.5% of what you sell, and the crew's share is 0.5%.
 - "Trade" is refused, with the reason shown, if you're buying something and cash after
   would be below zero, or if what you're buying won't fit in storage or under the
   refined limit. Selling alone is never refused.
@@ -254,7 +272,7 @@ The canvas formula, with values that are **(my call)**:
 | Each robot | 500 M cr |
 | All stock you could sell, ignoring keep amounts | Today's prices |
 | Cash | Its amount |
-| Recent profit | Sales minus the crew's share, running costs and purchases over the last 1,000 hours, never below zero; loan payments don't count |
+| Recent profit | Sales minus the fee, the crew's share, running costs and purchases over the last 1,000 hours, never below zero; loan payments don't count |
 
 **Sale price** = (value − what you owe) × your share, never below zero.
 
