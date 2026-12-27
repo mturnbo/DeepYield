@@ -35,14 +35,14 @@ func test_argon_needed_for_aluminum() -> void:
 	state.stock.add("argon", 1.0)
 	state.production.refine(1.0, state.storage, state.stock)
 	assert_eq(state.stock.amount("aluminum"), 2.0)
-	assert_almost_eq(state.stock.amount("argon"), 0.8, 0.0001)
+	assert_almost_eq(state.stock.amount("argon"), 1.0 - 2.0 / 30.0, 0.0001)
 
 
 func test_argon_limits_amount_refined() -> void:
 	state.storage.add("aluminum", 10.0)
 	state.stock.add("argon", 0.05)
 	state.production.refine(1.0, state.storage, state.stock)
-	assert_almost_eq(state.stock.amount("aluminum"), 0.5, 0.0001)
+	assert_almost_eq(state.stock.amount("aluminum"), 1.5, 0.0001)
 	assert_almost_eq(state.stock.amount("argon"), 0.0, 0.0001)
 
 

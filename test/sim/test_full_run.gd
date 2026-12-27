@@ -4,6 +4,7 @@ const Helpers = preload("res://test/sim/helpers.gd")
 const MAX_HOURS := 4000
 const ICE_SHIP := 2
 const WORN := 0.6
+const MAX_ALUMINUM_WAIT := 300
 
 var state: GameState
 var ids: Dictionary
@@ -11,6 +12,7 @@ var plant_placed := false
 var habitat_placed := false
 var ice_pass_served := -1
 var hydrogen_reassigned := false
+var aluminum_wait := 0
 
 
 func test_scripted_run_reaches_goal() -> void:
@@ -21,9 +23,17 @@ func test_scripted_run_reaches_goal() -> void:
 	while state.outcome == "" and state.hour < MAX_HOURS:
 		_react()
 		state.step()
+		_count_ships_blocked_by_aluminum()
 	assert_eq(state.outcome, "won", "collapse: %s at hour %d" % [state.collapse_reason, state.hour])
 	assert_gte(state.hour, int(state.comets.passes[1]["leaves"]))
 	assert_gte(state.first_all_on_platform_hour, 0)
+	assert_lte(aluminum_wait, MAX_ALUMINUM_WAIT, "ship-hours spent waiting on a full aluminum bin")
+
+
+func _count_ships_blocked_by_aluminum() -> void:
+	for each_ship in state.fleet.ships:
+		if each_ship.waiting_for_room and each_ship.cargo.has("aluminum"):
+			aluminum_wait += 1
 
 
 func _assign_ships() -> void:

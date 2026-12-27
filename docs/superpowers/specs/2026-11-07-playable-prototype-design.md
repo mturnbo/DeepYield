@@ -230,7 +230,7 @@ for the prototype, to be confirmed or changed.
 
 - **Refinery** (my call for the rates): turns raw metal from metal storage into
   refined metal at 2 u per hour, taking whichever metal it has the most of first.
-  Magnesium and aluminum use 1 u of argon per 10 u refined, and wait if there's none.
+  Magnesium and aluminum use 1 u of argon per 30 u refined, and wait if there's none.
   Refined metal goes into one shared stock used by the factory and assembly, with no
   limit.
 - **Factory** and **assembly** each work through a queue the player sets, one item
