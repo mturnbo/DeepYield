@@ -62,7 +62,7 @@ func _write_temporary(bytes: PackedByteArray) -> bool:
 		return false
 	var stored := file.store_buffer(bytes)
 	file.close()
-	return stored
+	return stored and _is_sound(_temporary_path)
 
 
 # A damaged save must not be renamed over a good backup.
