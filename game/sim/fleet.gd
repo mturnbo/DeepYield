@@ -1,6 +1,8 @@
 class_name Fleet
 extends RefCounted
 
+const SAVED: Array[String] = ["ships", "_dock_has_run", "_hours_since_launch"]
+
 var ships: Array[MiningShip] = []
 var _mining: Dictionary
 var _comets: Dictionary
@@ -14,6 +16,23 @@ func _init(balance: Dictionary, count: int) -> void:
 	_hours_since_launch = int(_mining["launch_gap"])
 	for index in count:
 		add_ship()
+
+
+func to_save() -> Dictionary:
+	var data := SaveValues.read(self, SAVED)
+	var saved_ships: Array[Dictionary] = []
+	for each_ship in ships:
+		saved_ships.append(SaveValues.read(each_ship, MiningShip.SAVED))
+	data["ships"] = saved_ships
+	return data
+
+
+func load_save(data: Dictionary) -> void:
+	var plain_values := data.duplicate()
+	plain_values.erase("ships")
+	SaveValues.write(self, SAVED, plain_values)
+	if data.has("ships"):
+		_load_ships(data["ships"])
 
 
 func add_ship() -> MiningShip:
@@ -48,6 +67,14 @@ func step(dock_running: bool, storage: Storage, stock: Stock, comet: Dictionary,
 				each_ship.docked_hours = int(_mining["dock_hours"])
 	for each_ship in ships:
 		_step_ship(each_ship, dock_running, storage, stock, comet, delivery)
+
+
+func _load_ships(saved_ships: Array) -> void:
+	ships.clear()
+	for saved_ship in saved_ships:
+		var loaded := MiningShip.new(ships.size())
+		SaveValues.write(loaded, MiningShip.SAVED, saved_ship)
+		ships.append(loaded)
 
 
 func _step_ship(ship_now: MiningShip, dock_running: bool, storage: Storage, stock: Stock, comet: Dictionary, delivery: Callable) -> void:

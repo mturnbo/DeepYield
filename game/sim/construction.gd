@@ -1,6 +1,8 @@
 class_name Construction
 extends RefCounted
 
+const SAVED: Array[String] = ["sites", "_busy"]
+
 var sites: Array = []
 var _robots_per_job: int
 var _busy := 0

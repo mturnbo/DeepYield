@@ -1,6 +1,11 @@
 class_name Power
 extends RefCounted
 
+const SAVED: Array[String] = [
+	"fuel_core_mwh", "battery_hours_left", "supply_mw", "demand_mw", "short", "on_battery",
+	"operated", "powered",
+]
+
 var fuel_core_mwh: float
 var battery_hours_left: float
 var supply_mw := 0.0

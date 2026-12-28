@@ -2,6 +2,7 @@ class_name Production
 extends RefCounted
 
 const METALS := ["iron", "nickel", "magnesium", "silicon", "aluminum", "platinum", "palladium"]
+const SAVED: Array[String] = ["queues", "current"]
 
 var queues: Dictionary = {}
 var current: Dictionary = {"factory": {}, "assembly": {}}

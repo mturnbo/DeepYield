@@ -1,6 +1,8 @@
 class_name Storage
 extends RefCounted
 
+const SAVED: Array[String] = ["_gas_count", "_metal_count", "_amounts"]
+
 var _balance: Dictionary
 var _gas_count := 0
 var _metal_count := 0

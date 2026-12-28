@@ -1,6 +1,7 @@
 class_name PlatformLayout
 extends RefCounted
 
+const SAVED: Array[String] = ["nodes"]
 const DIRECTIONS: Array[Vector2] = [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)]
 
 var nodes: Array[PlatformNode] = []
@@ -9,6 +10,23 @@ var _layout: Dictionary
 
 func _init(layout_balance: Dictionary) -> void:
 	_layout = layout_balance
+
+
+func to_save() -> Dictionary:
+	var saved_nodes: Array[Dictionary] = []
+	for each_node in nodes:
+		saved_nodes.append(SaveValues.read(each_node, PlatformNode.SAVED))
+	return {"nodes": saved_nodes}
+
+
+func load_save(data: Dictionary) -> void:
+	if not data.has("nodes"):
+		return
+	nodes.clear()
+	for saved_node in data["nodes"]:
+		var loaded := PlatformNode.new()
+		SaveValues.write(loaded, PlatformNode.SAVED, saved_node)
+		nodes.append(loaded)
 
 
 func check_first(kind: String, center: Vector2, arrival_ship: Vector2) -> String:

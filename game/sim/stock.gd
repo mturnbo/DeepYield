@@ -2,6 +2,7 @@ class_name Stock
 extends RefCounted
 
 const TOLERANCE := 0.0001
+const SAVED: Array[String] = ["items"]
 
 var items: Dictionary = {}
 
