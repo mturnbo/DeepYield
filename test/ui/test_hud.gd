@@ -241,3 +241,83 @@ func test_late_game_top_bar_fits_the_window() -> void:
 func test_side_panel_starts_below_the_top_bar() -> void:
 	hud.refresh()
 	assert_gte(hud.get_node("SidePanel").offset_top, hud.bar_bottom())
+
+
+func _crowd_the_side_panel() -> void:
+	game.state = Helpers.trading_state()
+	game.state.comets.passes[0]["arrives"] = game.state.hour
+	game.state.comets.passes[0]["leaves"] = game.state.hour + 200
+	game.state.fleet.ships[0].state = "docked"
+	game.state.fleet.ships[0].waiting_for_room = true
+	game.state.storage.add("hydrogen", 1000000.0)
+	game.state.freighter.status = "coming"
+	game.state.freighter.hours_left = 10
+	game.state.trading.cash = 100.0
+	get_tree().root.size = Vector2i(1152, 648)
+	hud.refresh()
+	await wait_process_frames(3)
+
+
+func _side_scroll() -> ScrollContainer:
+	return hud.get_node("SidePanel/Margin/Scroll")
+
+
+func _click(position: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = position
+		event.global_position = position
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func test_crowded_side_panel_stays_inside_the_window() -> void:
+	await _crowd_the_side_panel()
+	for id in ["comet_in_reach", "ships_waiting", "storage_full", "freighter_coming", "cash_low"]:
+		assert_true(hud._alerts.has_node(id), id)
+	var window: Vector2 = get_viewport().get_visible_rect().size
+	var panel: Rect2 = hud.get_node("SidePanel").get_global_rect()
+	assert_lte(panel.end.y, window.y + hud.get_node("SidePanel").offset_bottom)
+	assert_lte(panel.end.x, window.x)
+
+
+func test_last_fleet_row_can_be_scrolled_to_and_clicked() -> void:
+	await _crowd_the_side_panel()
+	var scroll := _side_scroll()
+	var last: Button = hud._fleet_buttons[-1]
+	scroll.ensure_control_visible(last)
+	await wait_process_frames(2)
+	assert_true(scroll.get_global_rect().encloses(last.get_global_rect()))
+	_click(last.get_global_rect().get_center())
+	var popup: Node = game.get_node("UI/ShipPopup")
+	assert_true(popup.visible)
+	assert_eq(popup._title_label.text, "Ship %d" % hud._fleet_buttons.size())
+
+
+func test_side_panel_rows_stay_clear_of_the_scrollbar() -> void:
+	await _crowd_the_side_panel()
+	var bar: VScrollBar = _side_scroll().get_v_scroll_bar()
+	assert_true(bar.visible)
+	var rows: Array = hud._alerts.get_children() + hud._checklist.get_children() + hud._fleet.get_children()
+	for row in rows:
+		assert_lte(row.get_global_rect().end.x, bar.get_global_rect().position.x)
+
+
+func test_side_panel_scroll_position_survives_a_step() -> void:
+	await _crowd_the_side_panel()
+	var scroll := _side_scroll()
+	scroll.scroll_vertical = 100000
+	await wait_process_frames(2)
+	var position := scroll.scroll_vertical
+	assert_gt(position, 0)
+	game.stepped.emit()
+	await wait_process_frames(3)
+	assert_eq(scroll.scroll_vertical, position)
+
+
+func test_side_panel_has_no_scrollbar_when_everything_fits() -> void:
+	get_tree().root.size = Vector2i(1152, 1200)
+	hud.refresh()
+	await wait_process_frames(3)
+	assert_false(_side_scroll().get_v_scroll_bar().visible)

@@ -32,9 +32,9 @@ var _frame_label: Label
 @onready var _side_panel: PanelContainer = $SidePanel
 @onready var _row: HBoxContainer = $TopBar/Margin/Rows/Row
 @onready var _numbers: HFlowContainer = $TopBar/Margin/Rows/Numbers
-@onready var _alerts: VBoxContainer = $SidePanel/Margin/List/Alerts
-@onready var _checklist: VBoxContainer = $SidePanel/Margin/List/Checklist
-@onready var _fleet: VBoxContainer = $SidePanel/Margin/List/FleetScroll/Fleet
+@onready var _alerts: VBoxContainer = $SidePanel/Margin/Scroll/List/Alerts
+@onready var _checklist: VBoxContainer = $SidePanel/Margin/Scroll/List/Checklist
+@onready var _fleet: VBoxContainer = $SidePanel/Margin/Scroll/List/Fleet
 
 
 static func day_hour_text(hour: int) -> String:

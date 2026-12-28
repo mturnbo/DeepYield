@@ -301,11 +301,11 @@ func test_fleet_list_stays_inside_the_window_with_ten_ships() -> void:
 	game.stepped.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var scroll: ScrollContainer = hud.get_node("SidePanel/Margin/List/FleetScroll")
+	var scroll: ScrollContainer = hud.get_node("SidePanel/Margin/Scroll")
 	var viewport_height := get_viewport().get_visible_rect().size.y
 	assert_lte(scroll.get_global_rect().end.y, viewport_height)
 	assert_gt(scroll.get_global_rect().size.y, 0.0)
-	assert_eq(scroll.get_child(0).get_child_count(), 10)
+	assert_eq(hud._fleet.get_child_count(), 10)
 	assert_gt(scroll.get_child(0).get_combined_minimum_size().y, scroll.size.y)
 
 
