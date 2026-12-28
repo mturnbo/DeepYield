@@ -71,6 +71,15 @@ func test_missing_save_uses_the_backup() -> void:
 	_assert_reads_the_first_write(file)
 
 
+func test_a_damaged_save_never_replaces_the_backup() -> void:
+	var file := _write_twice()
+	_change_last_byte(PATH)
+	assert_true(file.write({"n": 3}))
+	assert_eq(file.read()["data"].get("n"), 3)
+	DirAccess.remove_absolute(PATH)
+	_assert_reads_the_first_write(file)
+
+
 func test_both_damaged() -> void:
 	var file := _write_twice()
 	_change_last_byte(PATH)

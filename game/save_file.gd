@@ -32,7 +32,7 @@ func write(data: Dictionary) -> bool:
 	versioned["version"] = VERSION
 	if not _write_temporary(encode(versioned)):
 		return false
-	if FileAccess.file_exists(_path) and DirAccess.rename_absolute(_path, _backup_path) != OK:
+	if _is_sound(_path) and DirAccess.rename_absolute(_path, _backup_path) != OK:
 		return false
 	return DirAccess.rename_absolute(_temporary_path, _path) == OK
 
@@ -63,6 +63,12 @@ func _write_temporary(bytes: PackedByteArray) -> bool:
 	var stored := file.store_buffer(bytes)
 	file.close()
 	return stored
+
+
+# A damaged save must not be renamed over a good backup.
+func _is_sound(path: String) -> bool:
+	var status: String = _read_one(path)["status"]
+	return status == "ok" or status == "newer"
 
 
 func _read_one(path: String) -> Dictionary:
