@@ -52,6 +52,10 @@
     "refined_markup": 1.5, "trend": 0.05, "supply_trend": 0.06,
     "wander": 0.25, "wave_hours": [[300, 500], [120, 200]], "wave_shares": [0.7, 0.3],
     "starting_cash": 12000, "crew_cost": 1.0, "crew_supplies": 0.5,
-    "keep": {"iron": 40, "silicon": 25, "aluminum": 20, "magnesium": 12, "nickel": 10, "platinum": 4, "palladium": 3, "helium": 0, "hydrogen": 60, "nitrogen": 60}
+    "keep": {"iron": 40, "silicon": 25, "aluminum": 20, "magnesium": 12, "nickel": 10, "platinum": 4, "palladium": 3, "helium": 0, "hydrogen": 60, "nitrogen": 60},
+    "call_minimum": 3000, "arrival": [40, 60], "wait_hours": 48,
+    "cargo": {"module_part": {"amount": [5, 15], "price": 130}, "robot": {"amount": [0, 2], "price": 500},
+              "materials": {"choices": ["hydrogen", "nitrogen", "argon", "iron", "nickel", "magnesium", "silicon", "aluminum"],
+                            "count": 3, "amount": [10, 20], "markup": 2, "argon_price": 40}}
   }
 }

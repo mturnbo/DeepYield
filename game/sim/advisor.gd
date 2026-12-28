@@ -22,6 +22,7 @@ static func alerts(state: GameState) -> Array[Dictionary]:
 		if fuel_hours < float(thresholds["fuel_low_hours"]):
 			result.append({"id": "fuel_low", "text": "Fuel: %d hours left" % int(floor(fuel_hours))})
 	_add_cash_alert(state, result)
+	_add_freighter_alert(state, result)
 	var unoperated := _unoperated_count(state)
 	if unoperated > 0:
 		var modules_text := "1 module has no operator" if unoperated == 1 else "%d modules have no operator" % unoperated
@@ -75,6 +76,18 @@ static func _add_cash_alert(state: GameState, result: Array[Dictionary]) -> void
 	var hours_left := int(floor(cash_hours))
 	var text := "Cash runs out in 1 hour" if hours_left == 1 else "Cash runs out in %d hours" % hours_left
 	result.append({"id": "cash_low", "text": text})
+
+
+static func _add_freighter_alert(state: GameState, result: Array[Dictionary]) -> void:
+	var status := state.freighter.status
+	if status != "coming" and status != "waiting":
+		return
+	var hours_left := state.freighter.hours_left
+	var hours_text := "1 hour" if hours_left == 1 else "%d hours" % hours_left
+	if status == "coming":
+		result.append({"id": "freighter_coming", "text": "Freighter arrives in " + hours_text})
+	else:
+		result.append({"id": "freighter_waiting", "text": "Freighter is waiting for the trade port, leaves in " + hours_text})
 
 
 static func _unoperated_count(state: GameState) -> int:

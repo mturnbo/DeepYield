@@ -211,3 +211,29 @@ func test_cash_has_run_out_at_zero_and_below() -> void:
 	assert_eq(_alert_text(state, "cash_low"), "Cash has run out")
 	state.trading.cash = -500.0
 	assert_eq(_alert_text(state, "cash_low"), "Cash has run out")
+
+
+func test_no_freighter_alert_without_a_freighter() -> void:
+	var ids := _alert_ids(Helpers.new_state())
+	assert_false(ids.has("freighter_coming"))
+	assert_false(ids.has("freighter_waiting"))
+
+
+func test_freighter_coming_counts_the_hours() -> void:
+	var state := Helpers.new_state()
+	state.freighter.status = "coming"
+	state.freighter.hours_left = 43
+	assert_eq(_alert_text(state, "freighter_coming"), "Freighter arrives in 43 hours")
+	state.freighter.hours_left = 1
+	assert_eq(_alert_text(state, "freighter_coming"), "Freighter arrives in 1 hour")
+	assert_false(_alert_ids(state).has("freighter_waiting"))
+
+
+func test_freighter_waiting_says_when_it_leaves() -> void:
+	var state := Helpers.new_state()
+	state.freighter.status = "waiting"
+	state.freighter.hours_left = 30
+	assert_eq(_alert_text(state, "freighter_waiting"), "Freighter is waiting for the trade port, leaves in 30 hours")
+	state.freighter.hours_left = 1
+	assert_eq(_alert_text(state, "freighter_waiting"), "Freighter is waiting for the trade port, leaves in 1 hour")
+	assert_false(_alert_ids(state).has("freighter_coming"))

@@ -88,3 +88,100 @@ func test_a_save_without_trading_keeps_the_new_run_values() -> void:
 	var continued := GameState.from_save(Balance.load_default(), 1, data)
 	assert_eq(continued.trading.cash, 12000.0)
 	assert_eq(continued.trading.keep["iron"], 40)
+
+
+# Flat prices: iron sells at 15, so 200 spare iron is worth exactly 3,000.
+func _flat_price_state() -> GameState:
+	var state := Helpers.trading_state()
+	state.balance["trade"]["wander"] = 0.0
+	state.balance["trade"]["trend"] = 0.0
+	for material in state.trading.keep:
+		state.trading.keep[material] = 100000
+	state.trading.keep["iron"] = 0
+	state.stock.items["iron"] = 0.0
+	return state
+
+
+func _assert_refused(state: GameState, reason: String) -> void:
+	var before := state.to_save()
+	assert_eq(state.trading.check_call(state), reason)
+	assert_eq(state.trading.call_freighter(state), reason)
+	assert_eq_deep(state.to_save(), before)
+
+
+func test_have_counts_whole_units_of_metals_and_gases() -> void:
+	var state := Helpers.trading_state()
+	state.stock.items["iron"] = 14.9
+	assert_eq(state.trading.have(state, "iron"), 14)
+	state.storage.take("hydrogen", 1000.0)
+	state.storage.add("hydrogen", 7.5)
+	assert_eq(state.trading.have(state, "hydrogen"), 7)
+
+
+func test_have_is_not_fooled_by_rounding_error() -> void:
+	var state := Helpers.new_state()
+	state.stock.items["iron"] = 14.99999999
+	assert_eq(state.trading.have(state, "iron"), 15)
+
+
+func test_spare_is_what_is_above_the_keep_amount() -> void:
+	var state := Helpers.new_state()
+	state.stock.items["iron"] = 55.0
+	assert_eq(state.trading.spare(state, "iron"), 15)
+	state.stock.items["iron"] = 40.0
+	assert_eq(state.trading.spare(state, "iron"), 0)
+	state.stock.items["iron"] = 5.0
+	assert_eq(state.trading.spare(state, "iron"), 0)
+
+
+func test_a_keep_amount_is_never_below_zero() -> void:
+	var trading := _trading()
+	trading.set_keep("iron", 7)
+	assert_eq(trading.keep["iron"], 7)
+	trading.set_keep("iron", -5)
+	assert_eq(trading.keep["iron"], 0)
+
+
+func test_spare_value_is_the_spare_at_this_hour_s_prices() -> void:
+	var state := _flat_price_state()
+	state.stock.items["iron"] = 100.0
+	state.trading.keep["nickel"] = 2
+	state.stock.items["nickel"] = 12.0
+	assert_almost_eq(state.trading.spare_value(state), 100 * 15.0 + 10 * 33.0, 0.0001)
+
+
+func test_a_call_needs_a_running_trade_port() -> void:
+	var state := Helpers.new_state()
+	state.stock.add("platinum", 30.0)
+	_assert_refused(state, "The trade port isn't running")
+
+
+func test_the_port_is_checked_before_the_freighter() -> void:
+	var state := Helpers.new_state()
+	state.freighter.status = "coming"
+	_assert_refused(state, "The trade port isn't running")
+
+
+func test_no_second_call_while_a_freighter_is_about() -> void:
+	var state := _flat_price_state()
+	state.freighter.status = "coming"
+	_assert_refused(state, "A freighter is already on its way")
+	state.freighter.status = "waiting"
+	_assert_refused(state, "A freighter is already here")
+	state.freighter.status = "docked"
+	_assert_refused(state, "A freighter is already here")
+
+
+func test_a_call_needs_enough_spare_stock() -> void:
+	var state := _flat_price_state()
+	state.stock.items["iron"] = 80.0
+	_assert_refused(state, "Your spare stock is worth 1.20 B. A freighter needs 3.00 B")
+
+
+func test_spare_stock_worth_exactly_the_minimum_is_enough() -> void:
+	var state := _flat_price_state()
+	state.stock.items["iron"] = 200.0
+	assert_eq(state.trading.check_call(state), "")
+	assert_eq(state.trading.call_freighter(state), "")
+	assert_eq(state.freighter.status, "coming")
+	assert_eq(state.freighter.visits, 1)

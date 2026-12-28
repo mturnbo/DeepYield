@@ -24,6 +24,7 @@ var fleet: Fleet
 var production: Production
 var market: Market
 var trading: Trading
+var freighter: Freighter
 var cradle_ice := 0.0
 var ice_delivered := false
 var first_all_on_platform_hour := -1
@@ -44,6 +45,7 @@ func _init(game_balance: Dictionary, seed: int) -> void:
 	production = Production.new(balance)
 	market = Market.new(balance["trade"], seed)
 	trading = Trading.new(balance["trade"])
+	freighter = Freighter.new(balance["trade"], seed)
 	fleet = Fleet.new(balance, int(balance["start"]["mining_ships"]))
 	crew = int(balance["start"]["crew"])
 	robots = int(balance["start"]["robots"])
@@ -83,6 +85,8 @@ func to_save() -> Dictionary:
 func step() -> void:
 	if outcome != "":
 		return
+	if freighter.status == "docked":
+		return
 	_charge_running_costs()
 	_step_construction()
 	if power.step(layout, storage, crew) == "energy":
@@ -104,6 +108,8 @@ func step() -> void:
 		first_all_on_platform_hour = hour
 	hour += 1
 	_check_goal()
+	if outcome == "":
+		freighter.step(trade_port_running(), market, hour)
 
 
 func can_place(kind: String) -> bool:
@@ -294,7 +300,7 @@ func _plain_parts() -> Dictionary:
 	return {
 		"storage": storage, "stock": stock, "construction": construction, "power": power,
 		"life": life, "comets": comets, "production": production,
-		"market": market, "trading": trading,
+		"market": market, "trading": trading, "freighter": freighter,
 	}
 
 

@@ -40,6 +40,17 @@ static func trading_state() -> GameState:
 	return state
 
 
+static func dock_freighter(state: GameState) -> void:
+	state.stock.add("platinum", 30.0)
+	var refusal := state.trading.call_freighter(state)
+	assert(refusal == "", "freighter call refused: " + refusal)
+	var steps := 0
+	while state.freighter.status != "docked" and steps < 200:
+		state.step()
+		steps += 1
+	assert(state.freighter.status == "docked")
+
+
 static func _place(state: GameState, ids: Dictionary, from_kind: String, port: int, run: int, kind: String) -> int:
 	var result := state.place(ids[from_kind], port, run, kind)
 	assert(result == "", "starter placement of " + kind + " refused: " + result)
