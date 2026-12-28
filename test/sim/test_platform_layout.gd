@@ -37,11 +37,67 @@ func test_spacing_checks_every_module_not_just_neighbor() -> void:
 	assert_eq(layout.check_placement(junction.id, 1, 2, "metal_storage"), "Too close to the gas storage")
 
 
-func test_dock_joins_only_one_module() -> void:
+func _add_dock() -> PlatformNode:
+	return layout.add(0, 0, 3, "ship_dock")
+
+
+# From the command around to a refinery in line with the dock's side (1 is south, 3 is north).
+func _block_side_from_afar(port: int) -> PlatformNode:
+	var near := layout.add(0, port, 3, "junction")
+	var far := layout.add(near.id, port, 3, "junction")
+	return layout.add(far.id, 0, 3, "refinery")
+
+
+func test_dock_joins_up_to_three_modules() -> void:
+	var dock := _add_dock()
+	assert_eq(layout.check_placement(dock.id, 1, 3, "refinery"), "")
+	layout.add(dock.id, 1, 3, "refinery")
+	assert_eq(layout.check_placement(dock.id, 3, 1, "junction"), "")
+	layout.add(dock.id, 3, 1, "junction")
+	assert_eq(layout.check_placement(dock.id, 0, 3, "factory"), "The dock can only join three modules")
+	assert_eq(layout.check_placement(dock.id, 0, 1, "junction"), "The dock can only join three modules")
+
+
+func test_modules_on_the_dock_keep_their_distance() -> void:
+	var dock := _add_dock()
+	assert_eq(layout.check_placement(dock.id, 1, 2, "refinery"), "Too close to the ship dock")
+
+
+func test_joining_the_docks_last_open_side_refused() -> void:
+	var dock := _add_dock()
+	_block_side_from_afar(1)
+	assert_eq(layout.check_placement(dock.id, 0, 3, "factory"), "")
+	_block_side_from_afar(3)
+	assert_eq(layout.check_placement(dock.id, 0, 3, "factory"), "The dock needs one side open to space")
+
+
+func test_building_across_the_docks_last_open_side_refused() -> void:
+	var dock := _add_dock()
+	var south := layout.add(dock.id, 1, 1, "junction")
+	var corner := layout.add(south.id, 0, 3, "junction")
+	assert_eq(layout.new_center(corner.id, 3, 1, "junction"), Vector2(130, 10))
+	assert_eq(layout.check_placement(corner.id, 3, 1, "junction"), "")
+	layout.add(dock.id, 3, 1, "junction")
+	assert_eq(layout.check_placement(corner.id, 3, 1, "junction"), "The dock needs one side open to space")
+	assert_eq(layout.check_placement(corner.id, 0, 1, "junction"), "")
+
+
+func test_dock_refused_where_every_side_is_blocked() -> void:
+	_block_side_from_afar(3)
+	var south := _block_side_from_afar(1)
 	assert_eq(layout.check_placement(0, 0, 3, "ship_dock"), "")
-	var dock := layout.add(0, 0, 3, "ship_dock")
-	assert_eq(layout.check_placement(dock.id, 0, 3, "refinery"), "The dock can only join one module")
-	assert_eq(layout.check_placement(dock.id, 1, 1, "junction"), "The dock can only join one module")
+	var corner := layout.add(south.id, 0, 3, "junction")
+	var side := layout.add(corner.id, 3, 3, "junction")
+	var front := layout.add(side.id, 3, 3, "junction")
+	assert_eq(front.center, Vector2(130, 10))
+	assert_eq(layout.check_placement(0, 0, 3, "ship_dock"), "The dock needs one side open to space")
+
+
+func test_a_dock_already_closed_in_does_not_stop_building() -> void:
+	var dock := _add_dock()
+	for port in [0, 1, 3]:
+		layout.add(dock.id, port, 1, "junction")
+	assert_eq(layout.check_placement(0, 1, 2, "refinery"), "")
 
 
 func test_unlinked_dock_can_start_the_platform() -> void:
@@ -49,7 +105,7 @@ func test_unlinked_dock_can_start_the_platform() -> void:
 	var dock := first.add_first("ship_dock", Vector2(-200, 0))
 	assert_eq(first.check_placement(dock.id, 0, 3, "metal_storage"), "")
 	first.add(dock.id, 0, 3, "metal_storage")
-	assert_eq(first.check_placement(dock.id, 1, 3, "refinery"), "The dock can only join one module")
+	assert_eq(first.check_placement(dock.id, 1, 3, "refinery"), "")
 
 
 func test_used_port_refused() -> void:

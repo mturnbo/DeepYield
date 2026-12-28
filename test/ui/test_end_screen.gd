@@ -28,6 +28,10 @@ func _choose_from_menu(text: String) -> void:
 	popup.id_pressed.emit(_id_of(popup, text))
 
 
+func _confirm() -> void:
+	game.get_node("UI/Confirm").confirmed.emit()
+
+
 func test_hidden_while_the_run_is_going() -> void:
 	end_screen.refresh()
 	assert_false(end_screen.visible)
@@ -87,9 +91,17 @@ func test_lines_show_hours_reserve_and_crew_hour() -> void:
 
 func test_end_run_from_the_menu_shows_run_ended() -> void:
 	_choose_from_menu("End run")
+	_confirm()
 	assert_true(end_screen.visible)
 	assert_eq(end_screen._title_label.text, "Run ended")
 	assert_eq(game.clock.speed, "paused")
+
+
+func test_canceling_end_run_carries_on() -> void:
+	_choose_from_menu("End run")
+	game.get_node("UI/Confirm").canceled.emit()
+	assert_eq(game.state.outcome, "")
+	assert_false(end_screen.visible)
 
 
 func test_outcome_during_play_shows_the_screen_and_pauses() -> void:
@@ -115,7 +127,7 @@ func test_new_run_resets_state_and_clears_views() -> void:
 	end_screen._new_run_button.pressed.emit()
 	assert_eq(game.state.hour, 0)
 	assert_eq(game.state.outcome, "")
-	assert_eq(game.run_seed, old_seed + 1)
+	assert_ne(game.run_seed, old_seed)
 	assert_eq(game.state.layout.nodes.size(), 0)
 	assert_false(end_screen.visible)
 	assert_eq(game.clock.speed, "paused")
@@ -129,6 +141,7 @@ func test_new_run_from_the_menu_closes_panels_and_cancels_placing() -> void:
 	game.get_node("UI/ModulePanel").open(ids["command"])
 	game.get_node("PlacementTool").start("habitat")
 	_choose_from_menu("New run")
+	_confirm()
 	assert_false(game.get_node("UI/ModulePanel").visible)
 	assert_false(game.get_node("UI/ShipPopup").visible)
 	assert_false(game.get_node("PlacementTool").placing)

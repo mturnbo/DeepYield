@@ -1,6 +1,8 @@
 class_name Comets
 extends RefCounted
 
+const SAVED: Array[String] = ["passes"]
+
 var passes: Array[Dictionary] = []
 var _in_reach: int
 var _forecast: int

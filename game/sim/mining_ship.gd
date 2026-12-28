@@ -1,6 +1,12 @@
 class_name MiningShip
 extends RefCounted
 
+const SAVED: Array[String] = [
+	"id", "state", "hours_left", "hours_total", "destination", "bay", "condition", "assignment",
+	"next_assignment", "trip_materials", "cargo", "repair_requested", "waiting_for_room",
+	"docked_hours", "ice_order", "chunk", "tow_base",
+]
+
 var id: int
 var state := "in_cargo"
 var hours_left := 0

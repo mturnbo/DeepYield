@@ -9,6 +9,7 @@ const GOLD := Color("f2c96b")
 const BAR_GAP := 4.0
 const MENU_END_RUN := 0
 const MENU_NEW_RUN := 1
+const MENU_SAVE_AND_QUIT := 2
 
 signal ship_chosen(id: int)
 
@@ -98,16 +99,28 @@ func _add_menu_button() -> void:
 	var popup := menu_button.get_popup()
 	popup.add_item("End run", MENU_END_RUN)
 	popup.add_item("New run", MENU_NEW_RUN)
+	popup.add_item("Save and quit", MENU_SAVE_AND_QUIT)
 	popup.id_pressed.connect(_on_menu_item)
 	_row.add_child(menu_button)
 
 
 func _on_menu_item(id: int) -> void:
 	if id == MENU_END_RUN:
-		_game.state.end_run()
-		_game.get_node("UI/EndScreen").refresh()
+		_ask_to_end_run()
 	elif id == MENU_NEW_RUN:
-		_game.new_run(_game.run_seed + 1)
+		_ask_to_replace_run()
+	elif id == MENU_SAVE_AND_QUIT:
+		_game.save_and_quit()
+
+
+func _ask_to_end_run() -> void:
+	var text := "This ends your run at %s. You can't continue it afterward." % day_hour_text(_game.state.hour)
+	_game.get_node("UI/Confirm").ask(text, "End run", _game.end_run)
+
+
+func _ask_to_replace_run() -> void:
+	var text := "This replaces your run at %s." % day_hour_text(_game.state.hour)
+	_game.get_node("UI/Confirm").ask(text, "New run", _game.start_new_run)
 
 
 func _add_label(parent: Container) -> Label:
@@ -170,6 +183,9 @@ func _refresh_alerts(state: GameState) -> void:
 	for alert in Advisor.alerts(state):
 		var row := _add_row(_alerts, "●", GOLD, alert["text"], LIGHT)
 		row.name = alert["id"]
+	if _game.save_failed:
+		var row := _add_row(_alerts, "●", GOLD, "This run isn't being saved", LIGHT)
+		row.name = "save_failed"
 
 
 func _refresh_checklist(state: GameState) -> void:

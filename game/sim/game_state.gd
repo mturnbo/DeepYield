@@ -1,6 +1,11 @@
 class_name GameState
 extends RefCounted
 
+const SAVED: Array[String] = [
+	"hour", "kits", "assembled", "crew", "robots", "cradle_ice", "ice_delivered",
+	"first_all_on_platform_hour", "outcome", "collapse_reason",
+]
+
 var hour := 0
 var balance: Dictionary
 var rng := RandomNumberGenerator.new()
@@ -43,6 +48,32 @@ func _init(game_balance: Dictionary, seed: int) -> void:
 		kits[kind] = kits.get(kind, 0) + 1
 	var ship_position: Array = balance["arrival_ship"]["position"]
 	_arrival_ship = Vector2(float(ship_position[0]), float(ship_position[1]))
+
+
+static func from_save(game_balance: Dictionary, seed: int, data: Dictionary) -> GameState:
+	var state := GameState.new(game_balance, seed)
+	SaveValues.write(state, SAVED, data)
+	if data.has("rng_state"):
+		state.rng.state = data["rng_state"]
+	state.layout.load_save(data.get("layout", {}))
+	state.fleet.load_save(data.get("fleet", {}))
+	var parts := state._plain_parts()
+	for part_name in parts:
+		var part: Object = parts[part_name]
+		SaveValues.write(part, part.SAVED, data.get(part_name, {}))
+	return state
+
+
+func to_save() -> Dictionary:
+	var data := SaveValues.read(self, SAVED)
+	data["rng_state"] = rng.state
+	data["layout"] = layout.to_save()
+	data["fleet"] = fleet.to_save()
+	var parts := _plain_parts()
+	for part_name in parts:
+		var part: Object = parts[part_name]
+		data[part_name] = SaveValues.read(part, part.SAVED)
+	return data
 
 
 func step() -> void:
@@ -231,6 +262,13 @@ func summary() -> Dictionary:
 		"hours": hour,
 		"reserve_hours_left": life.reserve_hours(crew),
 		"first_all_on_platform_hour": first_all_on_platform_hour,
+	}
+
+
+func _plain_parts() -> Dictionary:
+	return {
+		"storage": storage, "stock": stock, "construction": construction, "power": power,
+		"life": life, "comets": comets, "production": production,
 	}
 
 

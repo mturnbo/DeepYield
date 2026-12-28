@@ -1,6 +1,8 @@
 class_name LifeSupport
 extends RefCounted
 
+const SAVED: Array[String] = ["reserve", "on_platform", "dependent"]
+
 var reserve: float
 var on_platform := 0
 var dependent := 0

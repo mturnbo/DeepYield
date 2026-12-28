@@ -152,6 +152,8 @@ func _ground_under_mouse() -> Variant:
 
 
 func _place_here() -> void:
+	if _picked["reason"] != "":
+		return
 	var state: GameState = _game.state
 	var result := ""
 	if _picked["first"]:

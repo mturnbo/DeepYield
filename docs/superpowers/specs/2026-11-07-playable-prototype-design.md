@@ -68,8 +68,9 @@ These come from the design canvas and the prototype keeps them as they are.
 - The ship's kits: ship dock, command, fusion generator, refinery, factory and
   assembly. Gas storage and metal storage also come off the ship. Robots set them up.
 - Modules sit at least 30 m apart. The electrolysis plant and the ship dock sit at
-  least 45 m (3 frame pieces) from every other module. The dock joins only one other
-  module. A module or junction is needed at least every 3 frame pieces.
+  least 45 m (3 frame pieces) from every other module. The dock joins up to
+  three others and stays on the edge: one side always faces open space, with nothing
+  built in line with it. A module or junction is needed at least every 3 frame pieces.
 - Each module base has four frame ports. Junctions take up to four frame pieces.
 - Mining ships carry up to 3 gases from the nebula or up to 2 metals from the
   asteroids per trip. Changing an assignment takes effect after the current trip.
@@ -124,8 +125,8 @@ for the prototype, to be confirmed or changed.
   - two modules would be closer than 30 m edge to edge (60 m center to center), or
     closer than 45 m (75 m center to center) when either is the plant or the dock;
     this applies to every module on the platform, not just the neighbor;
-  - the dock already has its one connection, or the new node would join the dock to
-    a second module;
+  - the dock already has its three connections, or the new frame or node would close
+    in the dock's last side facing open space;
   - the new frame or node would cross or overlap anything already built;
   - it would leave the build area, a 1,200 m square (16 modules at 75 m) **(my call)**;
   - there aren't enough frame pieces in stock.

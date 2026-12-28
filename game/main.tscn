@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://design/space/iso_camera_rig.gd" id="2_rig"]
@@ -16,6 +16,9 @@
 [ext_resource type="PackedScene" path="res://game/ui/module_panel.tscn" id="13_panel"]
 [ext_resource type="PackedScene" path="res://game/ui/ship_popup.tscn" id="14_popup"]
 [ext_resource type="PackedScene" path="res://game/ui/end_screen.tscn" id="15_end"]
+[ext_resource type="PackedScene" path="res://game/ui/opening_screen.tscn" id="16_opening"]
+[ext_resource type="Script" path="res://game/ui/confirm.gd" id="17_confirm"]
+[ext_resource type="Script" path="res://game/ui/confirm_guard.gd" id="18_guard"]
 
 [sub_resource type="Environment" id="Environment_space"]
 background_mode = 1
@@ -100,6 +103,14 @@ script = ExtResource("12_picker")
 [node name="ShipPopup" parent="UI" instance=ExtResource("14_popup")]
 
 [node name="EndScreen" parent="UI" instance=ExtResource("15_end")]
+
+[node name="OpeningScreen" parent="UI" instance=ExtResource("16_opening")]
+
+[node name="ConfirmGuard" type="Node" parent="UI"]
+script = ExtResource("18_guard")
+
+[node name="Confirm" type="ConfirmationDialog" parent="UI"]
+script = ExtResource("17_confirm")
 
 [connection signal="node_clicked" from="WorldPicker" to="UI/ModulePanel" method="open"]
 [connection signal="ship_clicked" from="WorldPicker" to="UI/ShipPopup" method="open"]
