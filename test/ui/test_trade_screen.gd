@@ -286,6 +286,44 @@ func test_a_typed_amount_counts_when_trade_is_clicked() -> void:
 	assert_eq(game.clock.speed, "paused")
 
 
+func _start_placing() -> Node:
+	game.state.assembled["habitat"] = 1
+	var build_menu: Node = game.get_node("UI/BuildMenu")
+	build_menu.refresh()
+	await wait_process_frames(3)
+	await _press(build_menu._buttons["assembled:habitat"])
+	var tool: Node = game.get_node("PlacementTool")
+	assert_true(tool.placing)
+	return tool
+
+
+func test_digits_typed_into_a_sell_box_while_placing_are_all_sold() -> void:
+	await _dock()
+	var tool: Node = await _start_placing()
+	var platinum: int = game.state.trading.have(game.state, "platinum")
+	await _click_into(screen.sell_boxes["platinum"])
+	_type("14")
+	await _press(screen.trade_button)
+	assert_eq(game.state.trading.have(game.state, "platinum"), platinum - 14)
+	assert_true(tool.placing)
+
+
+func test_placement_keys_still_work_with_no_box_focused() -> void:
+	await _dock()
+	var tool: Node = await _start_placing()
+	for entry in [[KEY_1, 1], [KEY_3, 3], [KEY_2, 2]]:
+		_key(entry[0])
+		assert_eq(tool.run, entry[1])
+	await _click_into(screen.sell_boxes["platinum"])
+	_type("3")
+	_key(KEY_ENTER)
+	assert_eq(tool.run, 2)
+	_key(KEY_1)
+	assert_eq(tool.run, 1)
+	_key(KEY_ESCAPE)
+	assert_false(tool.placing)
+
+
 func test_a_run_saved_while_docked_opens_it_and_stays_paused() -> void:
 	game = _add_game(TEST_PATH)
 	game.new_run(1)

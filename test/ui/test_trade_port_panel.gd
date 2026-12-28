@@ -216,6 +216,17 @@ func test_game_keys_go_to_the_box_while_typing() -> void:
 	assert_eq(game.clock.speed, "normal")
 
 
+func test_digits_typed_into_a_keep_box_while_placing_are_all_kept() -> void:
+	var rows := await _open_port()
+	var tool: Node = game.get_node("PlacementTool")
+	tool.start("habitat")
+	await _click_into(rows.keep_boxes["iron"])
+	_type("14")
+	_key(KEY_ENTER)
+	assert_eq(game.state.trading.keep["iron"], 14)
+	assert_true(tool.placing)
+
+
 func test_camera_does_not_pan_while_typing() -> void:
 	var rows := await _open_port()
 	await _click_into(rows.keep_boxes["iron"])
