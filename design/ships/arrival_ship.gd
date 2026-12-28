@@ -102,13 +102,6 @@ const LOGO_SEGMENTS := 64
 const FRAME_PIECE_LENGTH := 15.0
 const FRAME_SIZE := 4.0
 const GREEBLE_COUNT := 60
-# The hull plating is a generated image of a grid of plates, repeated every
-# PLATING_TILE meters. Each plate is PLATING_LENGTH long along the hull and
-# PLATING_HEIGHT across it.
-const PLATING_TILE := 24.0
-const PLATING_LENGTH := 8.0
-const PLATING_HEIGHT := 6.0
-const PLATING_PIXELS := 768
 # Navigation lights: red on the left (port), green on the right (starboard).
 const PORT_COLOR := Color("ff3b30")
 const STARBOARD_COLOR := Color("3bff7a")
@@ -148,8 +141,8 @@ func _rebuild() -> void:
 	_add_fittings(dark, panels, port, starboard)
 
 	var hull_material := MeshBuilder.make_material(hull_color)
-	hull_material.albedo_texture = _make_plating_texture()
-	hull_material.uv1_scale = Vector3.ONE / PLATING_TILE
+	hull_material.albedo_texture = HullBuilder.make_plating_texture(greeble_seed)
+	hull_material.uv1_scale = Vector3.ONE / HullBuilder.PLATING_TILE
 	var mesh := ArrayMesh.new()
 	for pair in [[hull, hull_material], [dark, MeshBuilder.make_material(dark_color)], [panels, MeshBuilder.make_material(panel_color)]]:
 		pair[0].commit(mesh)
@@ -167,10 +160,10 @@ func _rebuild() -> void:
 # The bow narrows to a blunt, angled nose in front of the cargo bay. The cargo bay
 # has two big roof doors with a dark seam between them, and a turret on each side.
 func _add_bow_and_cargo_bay(hull: SurfaceTool, dark: SurfaceTool, panels: SurfaceTool) -> void:
-	_loft(hull, [
-		[BOW_TIP, _profile(18.0, 6.0, -12.0, 5.0)],
-		[CARGO_FRONT, _profile(CARGO_HALF_WIDTH * 2.0, CARGO_TOP, CARGO_BOTTOM, 10.0)],
-		[CARGO_BACK, _profile(CARGO_HALF_WIDTH * 2.0, CARGO_TOP, CARGO_BOTTOM, 10.0)],
+	HullBuilder.loft(hull, [
+		[BOW_TIP, HullBuilder.profile(18.0, 6.0, -12.0, 5.0)],
+		[CARGO_FRONT, HullBuilder.profile(CARGO_HALF_WIDTH * 2.0, CARGO_TOP, CARGO_BOTTOM, 10.0)],
+		[CARGO_BACK, HullBuilder.profile(CARGO_HALF_WIDTH * 2.0, CARGO_TOP, CARGO_BOTTOM, 10.0)],
 	])
 	var door_length := CARGO_BACK - CARGO_FRONT - 8.0
 	var door_middle := (CARGO_FRONT + CARGO_BACK) / 2.0
@@ -224,9 +217,9 @@ func _make_logo_mesh() -> ArrayMesh:
 # corners, and two frame assemblies in each corner pocket.
 func _add_midsection(hull: SurfaceTool, dark: SurfaceTool) -> void:
 	var half := CORE / 2.0
-	_loft(hull, [
-		[CARGO_BACK, _profile(CORE, half, -half, 2.0)],
-		[MID_BACK, _profile(CORE, half, -half, 2.0)],
+	HullBuilder.loft(hull, [
+		[CARGO_BACK, HullBuilder.profile(CORE, half, -half, 2.0)],
+		[MID_BACK, HullBuilder.profile(CORE, half, -half, 2.0)],
 	])
 	for index in BASES.size():
 		if not bases_present[index]:
@@ -276,10 +269,10 @@ func _add_frame_assembly(dark: SurfaceTool, start: Vector3, x_side: float, y_sid
 # The section the ship keeps: a deck, a three-step bridge tower with a band of lit
 # windows on its top step, two masts, and three engines across the stern.
 func _add_aft(hull: SurfaceTool, dark: SurfaceTool, windows: SurfaceTool, engines: SurfaceTool) -> void:
-	_loft(hull, [
-		[MID_BACK, _profile(44.0, AFT_TOP, AFT_BOTTOM, 9.0)],
-		[STERN - 12.0, _profile(44.0, AFT_TOP, AFT_BOTTOM, 9.0)],
-		[STERN, _profile(34.0, AFT_TOP - 4.0, AFT_BOTTOM + 4.0, 8.0)],
+	HullBuilder.loft(hull, [
+		[MID_BACK, HullBuilder.profile(44.0, AFT_TOP, AFT_BOTTOM, 9.0)],
+		[STERN - 12.0, HullBuilder.profile(44.0, AFT_TOP, AFT_BOTTOM, 9.0)],
+		[STERN, HullBuilder.profile(34.0, AFT_TOP - 4.0, AFT_BOTTOM + 4.0, 8.0)],
 	])
 	var tiers := [
 		[30.0, 22.0, 64.0, 10.0],
@@ -289,9 +282,9 @@ func _add_aft(hull: SurfaceTool, dark: SurfaceTool, windows: SurfaceTool, engine
 	var bottom := AFT_TOP
 	for tier in tiers:
 		var top: float = bottom + tier[3]
-		_loft(hull, [
-			[tier[1], _profile(tier[0], top, bottom, 2.5)],
-			[tier[2], _profile(tier[0], top, bottom, 2.5)],
+		HullBuilder.loft(hull, [
+			[tier[1], HullBuilder.profile(tier[0], top, bottom, 2.5)],
+			[tier[2], HullBuilder.profile(tier[0], top, bottom, 2.5)],
 		])
 		bottom = top
 	var top_tier: Array = tiers[tiers.size() - 1]
@@ -331,27 +324,6 @@ func _add_greebles(panels: SurfaceTool, dark: SurfaceTool) -> void:
 		MeshBuilder.add_box(panels if rng.randf() < 0.6 else dark, size, Transform3D(Basis(), spot))
 
 
-# An even grid of large metal plates, each a slightly different shade, with dark
-# welded seams between them. The image repeats every PLATING_TILE meters.
-func _make_plating_texture() -> ImageTexture:
-	var image := Image.create(PLATING_PIXELS, PLATING_PIXELS, false, Image.FORMAT_RGB8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = greeble_seed
-	var pixels_per_meter := PLATING_PIXELS / PLATING_TILE
-	var plate_length := int(PLATING_LENGTH * pixels_per_meter)
-	var plate_height := int(PLATING_HEIGHT * pixels_per_meter)
-	var seam := 2
-	var seam_color := Color(0.72, 0.72, 0.72)
-	for x in range(0, PLATING_PIXELS, plate_length):
-		for y in range(0, PLATING_PIXELS, plate_height):
-			var shade := rng.randf_range(0.95, 1.0)
-			image.fill_rect(Rect2i(x, y, plate_length, plate_height), Color(shade, shade, shade))
-			image.fill_rect(Rect2i(x, y, seam, plate_height), seam_color)
-			image.fill_rect(Rect2i(x, y, plate_length, seam), seam_color)
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
-
-
 # Fittings on the hull, one set on each side: maneuvering thruster clusters at the
 # front corners of the cargo bay and the back corners of the aft section, two pipes
 # and an airlock hatch along the neck, vent grilles on the aft section, and a
@@ -361,12 +333,12 @@ func _add_fittings(dark: SurfaceTool, panels: SurfaceTool, port: SurfaceTool, st
 	var neck_half := CORE / 2.0
 	for side in [-1.0, 1.0]:
 		for y in [-11.0, 11.0]:
-			_add_thruster_cluster(dark, Vector3(side * CARGO_HALF_WIDTH, y, CARGO_FRONT + 4.0), side, signf(y), -1.0)
+			HullBuilder.add_thruster_cluster(dark, Vector3(side * CARGO_HALF_WIDTH, y, CARGO_FRONT + 4.0), side, signf(y), -1.0)
 		for y in [-8.0, 4.0]:
-			_add_thruster_cluster(dark, Vector3(side * aft_half, y, STERN - 16.0), side, signf(y), 1.0)
+			HullBuilder.add_thruster_cluster(dark, Vector3(side * aft_half, y, STERN - 16.0), side, signf(y), 1.0)
 
 		for y in [-9.0, 9.0]:
-			_add_tube(dark, Vector3(side * (neck_half + 0.9), y, CARGO_BACK), Vector3(side * (neck_half + 0.9), y, MID_FRONT), 0.8)
+			HullBuilder.add_tube(dark, Vector3(side * (neck_half + 0.9), y, CARGO_BACK), Vector3(side * (neck_half + 0.9), y, MID_FRONT), 0.8)
 			var z := CARGO_BACK + 4.0
 			while z < MID_FRONT:
 				MeshBuilder.add_box(dark, Vector3(2.2, 2.2, 0.8), Transform3D(Basis(), Vector3(side * (neck_half + 0.9), y, z)))
@@ -386,117 +358,13 @@ func _add_fittings(dark: SurfaceTool, panels: SurfaceTool, port: SurfaceTool, st
 		MeshBuilder.add_box(lights, Vector3.ONE * 0.8, Transform3D(Basis(), Vector3(side * (aft_half + 0.4), 6.0, STERN - 13.0)))
 
 	var dome_spot := Transform3D(Basis(), Vector3(0, CARGO_TOP, CARGO_FRONT + 2.0))
-	_add_prism_at(dark, dome_spot, 16, 1.9, 1.9, 0.0, 0.5)
-	_add_prism_at(panels, dome_spot, 16, 1.7, 1.4, 0.5, 1.4)
-	_add_prism_at(panels, dome_spot, 16, 1.4, 0.4, 1.4, 2.1)
+	HullBuilder.add_prism_at(dark, dome_spot, 16, 1.9, 1.9, 0.0, 0.5)
+	HullBuilder.add_prism_at(panels, dome_spot, 16, 1.7, 1.4, 0.5, 1.4)
+	HullBuilder.add_prism_at(panels, dome_spot, 16, 1.4, 0.4, 1.4, 2.1)
 	MeshBuilder.add_box(dark, Vector3(0.3, 7.0, 0.3), Transform3D(Basis(), Vector3(5.0, CARGO_TOP + 3.5, CARGO_FRONT + 2.0)))
 	MeshBuilder.add_box(dark, Vector3(3.0, 0.2, 0.2), Transform3D(Basis(), Vector3(5.0, CARGO_TOP + 5.5, CARGO_FRONT + 2.0)))
-
-
-# A block of maneuvering thrusters on the hull, with a nozzle pointing out from the
-# side, one up or down, and one forward or back.
-func _add_thruster_cluster(dark: SurfaceTool, on_hull: Vector3, side: float, up: float, along: float) -> void:
-	var center := on_hull + Vector3(side * 1.2, 0, 0)
-	MeshBuilder.add_box(dark, Vector3.ONE * 2.4, Transform3D(Basis(), center))
-	for direction in [Vector3(side, 0, 0), Vector3(0, up, 0), Vector3(0, 0, along)]:
-		_add_prism_at(dark, Transform3D(_basis_toward(direction), center + direction * 1.2), 8, 0.35, 0.6, 0.0, 0.8)
-
-
-# A pipe running in a straight line between two points.
-func _add_tube(st: SurfaceTool, from: Vector3, to: Vector3, radius: float) -> void:
-	var along := to - from
-	_add_prism_at(st, Transform3D(_basis_toward(along.normalized()), from), 12, radius, radius, 0.0, along.length())
-
-
-# A prism like MeshBuilder.add_prism, placed by a transform.
-func _add_prism_at(st: SurfaceTool, xform: Transform3D, sides: int, bottom_radius: float, top_radius: float, bottom_y: float, top_y: float) -> void:
-	var prism := SurfaceTool.new()
-	prism.begin(Mesh.PRIMITIVE_TRIANGLES)
-	MeshBuilder.add_prism(prism, sides, bottom_radius, top_radius, bottom_y, top_y, PI / sides)
-	st.append_from(prism.commit(), 0, xform)
-
-
-# A turn that points +Y along the given direction.
-func _basis_toward(direction: Vector3) -> Basis:
-	if direction.dot(Vector3.UP) < -0.99:
-		return Basis(Vector3.RIGHT, PI)
-	return Basis(Quaternion(Vector3.UP, direction))
 
 
 func _add_part(part: Node3D) -> void:
 	add_child(part)
 	_parts.append(part)
-
-
-# A cross-section with its four corners cut at 45 degrees, as (x, y) points going around it.
-func _profile(width: float, top: float, bottom: float, cut: float) -> Array:
-	var half := width / 2.0
-	return [
-		Vector2(-half + cut, top), Vector2(half - cut, top), Vector2(half, top - cut),
-		Vector2(half, bottom + cut), Vector2(half - cut, bottom), Vector2(-half + cut, bottom),
-		Vector2(-half, bottom + cut), Vector2(-half, top - cut),
-	]
-
-
-# Joins cross-sections placed one after another along Z into a closed, flat-shaded
-# solid. Each station is [z, profile]; every profile has the same number of points.
-# The hull plating is laid out along the faces: on the sides, across along Z and up
-# by the distance around the profile; on the end caps, flat across X and Y.
-func _loft(st: SurfaceTool, stations: Array) -> void:
-	var rings := []
-	var centers := []
-	var around := []
-	for station in stations:
-		var ring := []
-		var middle := Vector2.ZERO
-		for point in station[1]:
-			ring.append(Vector3(point.x, point.y, station[0]))
-			middle += point
-		middle /= station[1].size()
-		rings.append(ring)
-		centers.append(Vector3(middle.x, middle.y, station[0]))
-		# The distance around the profile to each point, ending back at the first.
-		var distances := [0.0]
-		for i in ring.size():
-			distances.append(distances[i] + ring[i].distance_to(ring[(i + 1) % ring.size()]))
-		around.append(distances)
-
-	for k in rings.size() - 1:
-		var front: Array = rings[k]
-		var back: Array = rings[k + 1]
-		var axis: Vector3 = (centers[k] + centers[k + 1]) / 2.0
-		for i in front.size():
-			var j := (i + 1) % front.size()
-			var middle: Vector3 = (front[i] + front[j] + back[i] + back[j]) / 4.0
-			var outward := Vector3(middle.x - axis.x, middle.y - axis.y, 0)
-			var corners := [front[i], front[j], back[j], back[i]]
-			var uvs := [
-				Vector2(front[i].z, around[k][i]), Vector2(front[j].z, around[k][i + 1]),
-				Vector2(back[j].z, around[k + 1][i + 1]), Vector2(back[i].z, around[k + 1][i]),
-			]
-			_add_plated_triangle(st, [corners[0], corners[1], corners[2]], [uvs[0], uvs[1], uvs[2]], outward)
-			_add_plated_triangle(st, [corners[0], corners[2], corners[3]], [uvs[0], uvs[2], uvs[3]], outward)
-
-	for pair in [[rings[0], centers[0], Vector3.FORWARD], [rings[rings.size() - 1], centers[centers.size() - 1], Vector3.BACK]]:
-		var ring: Array = pair[0]
-		var center: Vector3 = pair[1]
-		for i in ring.size():
-			var points := [center, ring[i], ring[(i + 1) % ring.size()]]
-			var uvs := []
-			for point in points:
-				uvs.append(Vector2(point.x, point.y))
-			_add_plated_triangle(st, points, uvs, pair[2])
-
-
-# Like MeshBuilder.add_triangle, with a plating UV at each corner.
-func _add_plated_triangle(st: SurfaceTool, points: Array, uvs: Array, outward: Vector3) -> void:
-	var cross: Vector3 = (points[1] - points[0]).cross(points[2] - points[0])
-	var order := [0, 1, 2]
-	if cross.dot(outward) > 0.0:
-		order = [0, 2, 1]
-		cross = -cross
-	var normal := -cross.normalized()
-	for index in order:
-		st.set_normal(normal)
-		st.set_uv(uvs[index])
-		st.add_vertex(points[index])
