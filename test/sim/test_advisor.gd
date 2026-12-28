@@ -144,7 +144,7 @@ func test_checklist_order_and_done() -> void:
 	var item_ids := []
 	for item in items:
 		item_ids.append(item["id"])
-	assert_eq(item_ids, ["core", "metals", "industry", "plant", "ice", "habitat"])
+	assert_eq(item_ids, ["core", "metals", "industry", "plant", "ice", "habitat", "trade_port", "trade"])
 	assert_eq(items[0]["text"], "Set up the dock, storage and generator")
 	assert_eq(items[5]["text"], "Build a habitat")
 	for item in items:
@@ -159,6 +159,16 @@ func test_checklist_order_and_done() -> void:
 	assert_false(Advisor.checklist(state)[3]["done"])
 	state.ice_delivered = true
 	assert_true(Advisor.checklist(state)[4]["done"])
+	assert_eq(items[6]["text"], "Build a trade port")
+	assert_eq(items[7]["text"], "Trade with a freighter")
+	assert_false(Advisor.checklist(state)[7]["done"])
+	state.trading.trades = 1
+	assert_true(Advisor.checklist(state)[7]["done"])
+
+
+func test_trade_port_is_done_once_built() -> void:
+	var state := Helpers.trading_state()
+	assert_true(Advisor.checklist(state)[6]["done"])
 
 
 func test_metals_done_by_next_assignment_and_not_by_nebula() -> void:

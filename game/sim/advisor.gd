@@ -35,6 +35,7 @@ static func checklist(state: GameState) -> Array[Dictionary]:
 	var industry := _all_built(state, ["refinery", "factory", "assembly"])
 	var plant := _all_built(state, ["electrolysis_plant"])
 	var habitat := _all_built(state, ["habitat"])
+	var trade_port := _all_built(state, ["trade_port"])
 	var result: Array[Dictionary] = []
 	result.append({"id": "core", "text": "Set up the dock, storage and generator", "done": core})
 	result.append({"id": "metals", "text": "Send ships to mine metals", "done": _any_ship_mines_asteroids(state)})
@@ -42,6 +43,8 @@ static func checklist(state: GameState) -> Array[Dictionary]:
 	result.append({"id": "plant", "text": "Build an electrolysis plant", "done": plant})
 	result.append({"id": "ice", "text": "Fetch comet ice", "done": state.ice_delivered})
 	result.append({"id": "habitat", "text": "Build a habitat", "done": habitat})
+	result.append({"id": "trade_port", "text": "Build a trade port", "done": trade_port})
+	result.append({"id": "trade", "text": "Trade with a freighter", "done": state.trading.trades > 0})
 	return result
 
 
