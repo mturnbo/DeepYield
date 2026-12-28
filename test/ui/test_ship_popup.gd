@@ -242,6 +242,19 @@ func test_dump_cargo_button_empties_the_cargo_and_hides() -> void:
 	assert_not_null(_find(popup, "Label", "Docked"))
 
 
+func test_dumping_while_paused_updates_the_alerts_and_fleet_row_at_once() -> void:
+	_ship().cargo = {"iron": 10.0}
+	_ship().waiting_for_room = true
+	hud.refresh()
+	popup.open(0)
+	assert_eq(game.clock.speed, "paused")
+	assert_true(hud._alerts.has_node("ships_waiting"))
+	assert_eq(hud._fleet_buttons[0].text, "Ship 1 · Waiting to unload · 100%")
+	_find(popup, "Button", "Dump cargo").pressed.emit()
+	assert_false(hud._alerts.has_node("ships_waiting"))
+	assert_eq(hud._fleet_buttons[0].text, "Ship 1 · Docked · 100%")
+
+
 func test_close_button_and_escape() -> void:
 	popup.open(0)
 	popup.close()

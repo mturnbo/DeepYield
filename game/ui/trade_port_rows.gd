@@ -90,6 +90,7 @@ func _add_call_button() -> void:
 
 func _on_call() -> void:
 	_game.state.trading.call_freighter(_game.state)
+	_game.get_node("UI/Hud").refresh()
 	_game.get_node("UI/ModulePanel").refresh()
 
 

@@ -211,6 +211,7 @@ func _add_dump_button() -> void:
 
 func _on_dump() -> void:
 	_game.state.dump_cargo(_ship_id)
+	_game.get_node("UI/Hud").refresh()
 	refresh()
 
 

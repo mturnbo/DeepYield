@@ -167,6 +167,18 @@ func test_call_button_is_disabled_with_the_reason_then_calls() -> void:
 	assert_null(_focus_owner())
 
 
+func test_calling_while_paused_shows_the_freighter_alert_at_once() -> void:
+	game.state.stock.add("platinum", 30.0)
+	var rows := await _open_port()
+	var hud: Node = game.get_node("UI/Hud")
+	assert_eq(game.clock.speed, "paused")
+	assert_false(hud._alerts.has_node("freighter_coming"))
+	panel._scroll.ensure_control_visible(rows.call_button)
+	await wait_process_frames(2)
+	_click(rows.call_button.get_global_rect().get_center())
+	assert_true(hud._alerts.has_node("freighter_coming"))
+
+
 func test_clicking_into_a_box_selects_it_all_and_typing_replaces_it() -> void:
 	var rows := await _open_port()
 	var box: SpinBox = rows.keep_boxes["iron"]
