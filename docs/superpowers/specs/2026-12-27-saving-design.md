@@ -1,5 +1,7 @@
 # Saving a run: design
 
+Approved by the project owner on 2026-12-27.
+
 Linear: MTU-104. Comes before [trading](2026-12-27-trading-design.md), whose full loan
 makes a run last several hours.
 
