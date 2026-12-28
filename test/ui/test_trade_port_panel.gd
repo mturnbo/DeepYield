@@ -313,6 +313,61 @@ func test_typed_value_applies_before_the_click_outside_acts() -> void:
 	assert_null(_focus_owner())
 
 
+func _add_amount_box(held: int) -> SpinBox:
+	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	layer.layer = 128
+	var box := AmountBox.new()
+	box.max_value = 100
+	box.value = held
+	layer.add_child(box)
+	return box
+
+
+func _arrow_point(box: SpinBox, height: float) -> Vector2:
+	var rect := box.get_global_rect()
+	var x := (box.get_line_edit().get_global_rect().end.x + rect.end.x) / 2.0
+	return Vector2(x, rect.position.y + rect.size.y * height)
+
+
+func test_an_arrow_click_applies_what_was_typed_then_steps() -> void:
+	var box := _add_amount_box(41)
+	await wait_process_frames(2)
+	for entry in [[0.25, 13], [0.75, 11]]:
+		_click(box.get_line_edit().get_global_rect().get_center())
+		await wait_process_frames(2)
+		_type("12")
+		_click(_arrow_point(box, entry[0]))
+		await wait_process_frames(2)
+		assert_eq(int(box.value), entry[1])
+		assert_eq(box.get_line_edit().text, str(entry[1]))
+		assert_null(_focus_owner())
+
+
+func test_an_arrow_click_leaves_nothing_focused() -> void:
+	var box := _add_amount_box(41)
+	await wait_process_frames(2)
+	for entry in [[0.25, 42], [0.75, 41]]:
+		_click(_arrow_point(box, entry[0]))
+		await wait_process_frames(2)
+		assert_eq(int(box.value), entry[1])
+		assert_eq(box.get_line_edit().text, str(entry[1]))
+		assert_null(_focus_owner())
+	_click(Vector2(600, 600))
+	assert_eq(int(box.value), 41)
+
+
+func test_a_typed_fraction_or_negative_number_ends_up_whole_and_in_range() -> void:
+	var box := _add_amount_box(41)
+	await wait_process_frames(2)
+	for entry in [["12.7", 13], ["12.2", 12], ["-5", 0]]:
+		_click(box.get_line_edit().get_global_rect().get_center())
+		await wait_process_frames(2)
+		_type(entry[0])
+		_click(Vector2(600, 600))
+		assert_eq(box.value, float(entry[1]), entry[0])
+		assert_eq(box.get_line_edit().text, str(entry[1]))
+
+
 func test_amount_box_keeps_whole_numbers_within_its_range() -> void:
 	var rows := await _open_port()
 	var box: SpinBox = rows.keep_boxes["iron"]

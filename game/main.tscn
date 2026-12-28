@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://design/space/iso_camera_rig.gd" id="2_rig"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/opening_screen.tscn" id="16_opening"]
 [ext_resource type="Script" path="res://game/ui/confirm.gd" id="17_confirm"]
 [ext_resource type="Script" path="res://game/ui/confirm_guard.gd" id="18_guard"]
+[ext_resource type="PackedScene" path="res://game/ui/trade_screen.tscn" id="19_trade"]
 
 [sub_resource type="Environment" id="Environment_space"]
 background_mode = 1
@@ -101,6 +102,8 @@ script = ExtResource("12_picker")
 [node name="ModulePanel" parent="UI" instance=ExtResource("13_panel")]
 
 [node name="ShipPopup" parent="UI" instance=ExtResource("14_popup")]
+
+[node name="TradeScreen" parent="UI" instance=ExtResource("19_trade")]
 
 [node name="EndScreen" parent="UI" instance=ExtResource("15_end")]
 
