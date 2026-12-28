@@ -104,10 +104,9 @@ func _add_menu_button() -> void:
 
 func _on_menu_item(id: int) -> void:
 	if id == MENU_END_RUN:
-		_game.state.end_run()
-		_game.get_node("UI/EndScreen").refresh()
+		_game.end_run()
 	elif id == MENU_NEW_RUN:
-		_game.new_run(_game.run_seed + 1)
+		_game.start_new_run()
 
 
 func _add_label(parent: Container) -> Label:
@@ -170,6 +169,9 @@ func _refresh_alerts(state: GameState) -> void:
 	for alert in Advisor.alerts(state):
 		var row := _add_row(_alerts, "●", GOLD, alert["text"], LIGHT)
 		row.name = alert["id"]
+	if _game.save_failed:
+		var row := _add_row(_alerts, "●", GOLD, "This run isn't being saved", LIGHT)
+		row.name = "save_failed"
 
 
 func _refresh_checklist(state: GameState) -> void:

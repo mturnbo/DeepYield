@@ -63,7 +63,7 @@ func _build() -> void:
 	_crew_label = _add_label()
 	_new_run_button = Button.new()
 	_new_run_button.text = "New run"
-	_new_run_button.pressed.connect(func() -> void: _game.new_run(_game.run_seed + 1))
+	_new_run_button.pressed.connect(func() -> void: _game.start_new_run())
 	_list.add_child(_new_run_button)
 
 

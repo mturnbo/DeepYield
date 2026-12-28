@@ -115,7 +115,7 @@ func test_new_run_resets_state_and_clears_views() -> void:
 	end_screen._new_run_button.pressed.emit()
 	assert_eq(game.state.hour, 0)
 	assert_eq(game.state.outcome, "")
-	assert_eq(game.run_seed, old_seed + 1)
+	assert_ne(game.run_seed, old_seed)
 	assert_eq(game.state.layout.nodes.size(), 0)
 	assert_false(end_screen.visible)
 	assert_eq(game.clock.speed, "paused")

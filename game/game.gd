@@ -4,11 +4,16 @@ signal stepped
 signal speed_changed
 signal run_started
 
+const SAVE_PATH := "user://run.save"
+
 var state: GameState
 var run_seed := 0
 var clock: SimClock
 var sub_hour := 0.0
 var keys_locked := false
+var save_path := ""
+var run_active := false
+var save_failed := false
 var _speed_before_pause := "normal"
 
 
@@ -27,6 +32,14 @@ func _ready() -> void:
 	state = GameState.new(balance, run_seed)
 	clock = SimClock.new(balance["seconds_per_hour"])
 	clock.speed = "paused"
+	if save_path == "" and get_tree().current_scene == self:
+		save_path = SAVE_PATH
+	run_active = save_path == ""
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_run()
 
 
 func _process(delta: float) -> void:
@@ -35,6 +48,10 @@ func _process(delta: float) -> void:
 		if state.outcome != "":
 			break
 		state.step()
+		if state.hour % 24 == 0:
+			save_run()
+	if state.outcome != "":
+		_delete_finished_save()
 	sub_hour = clock.pending_fraction()
 	if steps > 0:
 		stepped.emit()
@@ -47,16 +64,65 @@ func set_speed(speed: String) -> void:
 	speed_changed.emit()
 
 
+func saved_run() -> Dictionary:
+	if save_path == "":
+		return {"status": "none", "data": {}}
+	return SaveFile.new(save_path).read()
+
+
+func save_run() -> void:
+	if save_path == "" or not run_active or state.outcome != "":
+		return
+	var data := {"seed": run_seed, "hour": state.hour, "state": state.to_save()}
+	save_failed = not SaveFile.new(save_path).write(data)
+
+
 func new_run(seed: int) -> void:
+	_delete_save()
 	run_seed = seed
-	state = GameState.new(Balance.load_default(), run_seed)
+	_start_run(GameState.new(Balance.load_default(), run_seed))
+
+
+func continue_run(data: Dictionary) -> void:
+	var balance := Balance.load_default()
+	run_seed = data.get("seed", int(balance["seed"]))
+	_start_run(GameState.from_save(balance, run_seed, data.get("state", {})))
+
+
+func start_new_run() -> void:
+	new_run(randi())
+
+
+func end_run() -> void:
+	state.end_run()
+	_delete_finished_save()
+	$UI/EndScreen.refresh()
+
+
+func _start_run(new_state: GameState) -> void:
+	state = new_state
 	clock = SimClock.new(state.balance["seconds_per_hour"])
 	clock.speed = "paused"
 	sub_hour = 0.0
 	keys_locked = false
 	_speed_before_pause = "normal"
+	run_active = true
+	save_failed = false
 	run_started.emit()
 	speed_changed.emit()
+
+
+# Only an active run owns the save: before a choice it belongs to an earlier run.
+func _delete_finished_save() -> void:
+	if not run_active:
+		return
+	_delete_save()
+	run_active = false
+
+
+func _delete_save() -> void:
+	if save_path != "":
+		SaveFile.new(save_path).delete()
 
 
 func _unhandled_input(event: InputEvent) -> void:
