@@ -2,6 +2,7 @@ extends PanelContainer
 ## Shows one selected module: its status, what it takes in and puts out, and by kind
 ## its storage contents, production queue or ice cradle.
 
+const TradePortRows = preload("res://game/ui/trade_port_rows.gd")
 const LIGHT := Color(0.9, 0.92, 0.96)
 const MUTED := Color(0.6, 0.65, 0.75)
 const MINT := Color("7fe8cb")
@@ -51,6 +52,7 @@ var _remove_buttons: Array[Button] = []
 var _add_buttons := {}
 var _refusal_label: Label
 var _plant_label: Label
+var _trade_rows: TradePortRows
 
 @onready var _scroll: ScrollContainer = $Margin/Scroll
 @onready var _list: VBoxContainer = $Margin/Scroll/List
@@ -183,6 +185,8 @@ func _update_in_place(state: GameState) -> void:
 		_job_bar.value = _job_fill(state, state.layout.node(_node_id).kind)
 	if _plant_label != null:
 		_plant_label.text = _plant_text(state)
+	if _trade_rows != null:
+		_trade_rows.refresh()
 
 
 func _rebuild() -> void:
@@ -203,6 +207,8 @@ func _rebuild() -> void:
 			_add_production(state, kind)
 		"electrolysis_plant":
 			_add_plant(state)
+		"trade_port":
+			_add_trade_port()
 
 
 func _clear_content() -> void:
@@ -217,6 +223,7 @@ func _clear_content() -> void:
 	_add_buttons = {}
 	_job_bar = null
 	_plant_label = null
+	_trade_rows = null
 
 
 func _add_label(text: String, color: Color) -> Label:
@@ -306,6 +313,12 @@ func _add_plant(state: GameState) -> void:
 func _plant_text(state: GameState) -> String:
 	return "Cradle %d / %d u\nSupplying %d of %d people" % [
 		int(state.cradle_ice), int(state.cradle_capacity()), state.life.on_platform, state.crew]
+
+
+func _add_trade_port() -> void:
+	_trade_rows = TradePortRows.new()
+	_list.add_child(_trade_rows)
+	_trade_rows.setup(_game)
 
 
 func _add_production(state: GameState, building: String) -> void:
