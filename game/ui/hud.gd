@@ -17,6 +17,7 @@ var menu_button: MenuButton
 var _game: Node
 var _fleet_buttons: Array[Button] = []
 var _clock_label: Label
+var _cash_label: Label
 var _speed_buttons := {}
 var _power_label: Label
 var _fuel_label: Label
@@ -83,6 +84,7 @@ func _build_top_bar() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_row.add_child(spacer)
 	_add_menu_button()
+	_cash_label = _add_label(_numbers)
 	_power_label = _add_label(_numbers)
 	_fuel_label = _add_label(_numbers)
 	_platform_label = _add_label(_numbers)
@@ -145,6 +147,7 @@ func _refresh_speed_buttons() -> void:
 
 
 func _refresh_numbers(state: GameState) -> void:
+	_refresh_cash(state)
 	_power_label.text = "Power %d of %d MW" % [state.power.demand_mw, state.power.supply_mw]
 	_set_warning(_power_label, state.power.short)
 	_refresh_fuel(state)
@@ -172,6 +175,12 @@ func _refresh_fuel(state: GameState) -> void:
 		return
 	_fuel_label.text = "Fuel %d h" % int(floor(fuel_hours))
 	_set_warning(_fuel_label, fuel_hours < float(state.balance["alerts"]["fuel_low_hours"]))
+
+
+func _refresh_cash(state: GameState) -> void:
+	_cash_label.text = "Cash %s" % Money.text(state.trading.cash)
+	var cash_hours := state.trading.hours_of_cash(state)
+	_set_warning(_cash_label, cash_hours < float(state.balance["alerts"]["cash_low_hours"]))
 
 
 func _set_warning(label: Label, warning: bool) -> void:

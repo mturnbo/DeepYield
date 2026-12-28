@@ -177,3 +177,37 @@ func test_core_needs_all_four_modules() -> void:
 	state.place(0, 2, 3, "ship_dock")
 	Helpers.finish_construction(state)
 	assert_false(Advisor.checklist(state)[0]["done"])
+
+
+func _set_cash_hours(state: GameState, hours: float) -> void:
+	state.trading.cash = hours * state.trading.hourly_cost(state.crew, state.market.supply_trend(state.hour))
+
+
+func test_no_cash_alert_at_the_start() -> void:
+	assert_false(_alert_ids(Helpers.new_state()).has("cash_low"))
+
+
+func test_cash_low_raises_and_clears() -> void:
+	var state := Helpers.new_state()
+	_set_cash_hours(state, 150.0)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 150 hours")
+	_set_cash_hours(state, 200.0)
+	assert_false(_alert_ids(state).has("cash_low"))
+
+
+func test_cash_low_counts_whole_hours_left() -> void:
+	var state := Helpers.new_state()
+	_set_cash_hours(state, 199.9)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 199 hours")
+	_set_cash_hours(state, 1.5)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 1 hour")
+	_set_cash_hours(state, 0.5)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 0 hours")
+
+
+func test_cash_has_run_out_at_zero_and_below() -> void:
+	var state := Helpers.new_state()
+	state.trading.cash = 0.0
+	assert_eq(_alert_text(state, "cash_low"), "Cash has run out")
+	state.trading.cash = -500.0
+	assert_eq(_alert_text(state, "cash_low"), "Cash has run out")

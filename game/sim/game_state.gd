@@ -23,6 +23,7 @@ var comets: Comets
 var fleet: Fleet
 var production: Production
 var market: Market
+var trading: Trading
 var cradle_ice := 0.0
 var ice_delivered := false
 var first_all_on_platform_hour := -1
@@ -42,6 +43,7 @@ func _init(game_balance: Dictionary, seed: int) -> void:
 	comets = Comets.new(balance["comets"], rng)
 	production = Production.new(balance)
 	market = Market.new(balance["trade"], seed)
+	trading = Trading.new(balance["trade"])
 	fleet = Fleet.new(balance, int(balance["start"]["mining_ships"]))
 	crew = int(balance["start"]["crew"])
 	robots = int(balance["start"]["robots"])
@@ -81,6 +83,7 @@ func to_save() -> Dictionary:
 func step() -> void:
 	if outcome != "":
 		return
+	_charge_running_costs()
 	_step_construction()
 	if power.step(layout, storage, crew) == "energy":
 		outcome = "collapsed"
@@ -291,8 +294,12 @@ func _plain_parts() -> Dictionary:
 	return {
 		"storage": storage, "stock": stock, "construction": construction, "power": power,
 		"life": life, "comets": comets, "production": production,
-		"market": market,
+		"market": market, "trading": trading,
 	}
+
+
+func _charge_running_costs() -> void:
+	trading.charge(crew, market.supply_trend(hour))
 
 
 func _check_goal() -> void:

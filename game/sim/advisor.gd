@@ -21,6 +21,7 @@ static func alerts(state: GameState) -> Array[Dictionary]:
 		var fuel_hours := state.power.fuel_hours_left(state.storage)
 		if fuel_hours < float(thresholds["fuel_low_hours"]):
 			result.append({"id": "fuel_low", "text": "Fuel: %d hours left" % int(floor(fuel_hours))})
+	_add_cash_alert(state, result)
 	var unoperated := _unoperated_count(state)
 	if unoperated > 0:
 		var modules_text := "1 module has no operator" if unoperated == 1 else "%d modules have no operator" % unoperated
@@ -62,6 +63,18 @@ static func _add_comet_alert(state: GameState, result: Array[Dictionary]) -> voi
 	if next != -1:
 		var hours_until := int(floor(state.comets.passes[next]["arrives"] - state.hour))
 		result.append({"id": "comet_forecast", "text": "Comet arrives in %d hours" % hours_until})
+
+
+static func _add_cash_alert(state: GameState, result: Array[Dictionary]) -> void:
+	if state.trading.cash <= 0.0:
+		result.append({"id": "cash_low", "text": "Cash has run out"})
+		return
+	var cash_hours := state.trading.hours_of_cash(state)
+	if cash_hours >= float(state.balance["alerts"]["cash_low_hours"]):
+		return
+	var hours_left := int(floor(cash_hours))
+	var text := "Cash runs out in 1 hour" if hours_left == 1 else "Cash runs out in %d hours" % hours_left
+	result.append({"id": "cash_low", "text": text})
 
 
 static func _unoperated_count(state: GameState) -> int:

@@ -37,6 +37,25 @@ func test_top_bar_shows_clock_frames_and_platform_after_stepping() -> void:
 	assert_eq(hud._crew_label.text, "Crew 12")
 
 
+func test_cash_is_the_first_number() -> void:
+	hud.refresh()
+	assert_eq(hud._numbers.get_child(0), hud._cash_label)
+	assert_eq(hud._cash_label.text, "Cash 12.0 B")
+	assert_eq(hud._cash_label.get_theme_color("font_color"), Hud.LIGHT)
+
+
+func test_cash_goes_gold_with_the_cash_alert() -> void:
+	game.state.trading.cash = 2700.0
+	hud.refresh()
+	assert_not_null(hud._alerts.get_node_or_null("cash_low"))
+	assert_eq(hud._cash_label.text, "Cash 2.70 B")
+	assert_eq(hud._cash_label.get_theme_color("font_color"), Hud.GOLD)
+	game.state.trading.cash = -18.0
+	hud.refresh()
+	assert_eq(hud._cash_label.text, "Cash -18 M")
+	assert_eq(hud._cash_label.get_theme_color("font_color"), Hud.GOLD)
+
+
 func test_fuel_is_dash_before_a_generator_exists() -> void:
 	hud.refresh()
 	assert_eq(hud._fuel_label.text, "Fuel —")
@@ -202,6 +221,7 @@ func test_late_game_top_bar_fits_the_window() -> void:
 	game.state.cradle_ice = 3000.0
 	game.state.robots = 24
 	game.state.stock.items["frame_piece"] = 99.0
+	game.state.trading.cash = -999900.0
 	hud._refresh_numbers(game.state)
 	hud._clock_label.text = Hud.day_hour_text(game.state.hour)
 	hud._fuel_label.text = "Fuel 9999 h"
@@ -213,6 +233,9 @@ func test_late_game_top_bar_fits_the_window() -> void:
 	assert_lte(bar.get_global_rect().end.x, window_width)
 	assert_lte(hud.menu_button.get_global_rect().end.x, window_width)
 	assert_gte(hud._clock_label.get_global_rect().position.x, 0.0)
+	assert_eq(hud._cash_label.text, "Cash -1000 B")
+	assert_gte(hud._cash_label.get_global_rect().position.x, 0.0)
+	assert_lte(hud._frame_label.get_global_rect().end.x, window_width)
 
 
 func test_side_panel_starts_below_the_top_bar() -> void:
