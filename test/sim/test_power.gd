@@ -173,3 +173,57 @@ func test_fuel_hours_left_counts_hydrogen() -> void:
 func test_fuel_hours_left_with_no_demand_is_infinite() -> void:
 	var state := Helpers.new_state()
 	assert_eq(state.power.fuel_hours_left(state.storage), INF)
+
+
+func test_short_power_darkens_the_trade_port_between_factory_and_assembly() -> void:
+	var state := Helpers.trading_state()
+	state.step()
+	var order := ["command", "factory", "trade_port", "assembly"]
+	var demand := state.power.demand_mw
+	var already_dark := 0.0
+	for count in order.size():
+		state.balance["power"]["generator_mw"] = demand - already_dark - 0.5
+		state.step()
+		for index in order.size():
+			var id: int = state.layout.built_nodes(order[index])[0].id
+			assert_eq(state.power.powered[id], index > count, "%s with %d dark" % [order[index], count + 1])
+		already_dark += float(state.balance["modules"][order[count]]["power_mw"])
+
+
+func test_short_crew_leaves_the_trade_port_between_factory_and_assembly() -> void:
+	var state := Helpers.trading_state()
+	var order := ["command", "factory", "trade_port", "assembly"]
+	for count in order.size():
+		state.crew = 5 - count
+		state.step()
+		for index in order.size():
+			var id: int = state.layout.built_nodes(order[index])[0].id
+			assert_eq(state.power.operated[id], index > count, "%s with %d crew" % [order[index], state.crew])
+
+
+func test_trade_port_is_not_running_without_a_port() -> void:
+	var built := _built_starter()
+	var state: GameState = built[0]
+	state.step()
+	assert_false(state.trade_port_running())
+
+
+func test_trade_port_is_not_running_while_it_is_being_built() -> void:
+	var built := _built_starter()
+	var state: GameState = built[0]
+	var ids: Dictionary = built[1]
+	state.assembled["trade_port"] = 1
+	assert_eq(state.place(ids["assembly"], 0, 2, "trade_port"), "")
+	state.step()
+	assert_false(state.trade_port_running())
+
+
+func test_trade_port_is_not_running_without_an_operator() -> void:
+	var state := Helpers.trading_state()
+	state.crew = 3
+	state.step()
+	assert_false(state.trade_port_running())
+
+
+func test_trade_port_is_running_once_built_and_operated() -> void:
+	assert_true(Helpers.trading_state().trade_port_running())

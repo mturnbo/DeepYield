@@ -144,7 +144,7 @@ func test_checklist_order_and_done() -> void:
 	var item_ids := []
 	for item in items:
 		item_ids.append(item["id"])
-	assert_eq(item_ids, ["core", "metals", "industry", "plant", "ice", "habitat"])
+	assert_eq(item_ids, ["core", "metals", "industry", "plant", "ice", "habitat", "trade_port", "trade"])
 	assert_eq(items[0]["text"], "Set up the dock, storage and generator")
 	assert_eq(items[5]["text"], "Build a habitat")
 	for item in items:
@@ -159,6 +159,16 @@ func test_checklist_order_and_done() -> void:
 	assert_false(Advisor.checklist(state)[3]["done"])
 	state.ice_delivered = true
 	assert_true(Advisor.checklist(state)[4]["done"])
+	assert_eq(items[6]["text"], "Build a trade port")
+	assert_eq(items[7]["text"], "Trade with a freighter")
+	assert_false(Advisor.checklist(state)[7]["done"])
+	state.trading.trades = 1
+	assert_true(Advisor.checklist(state)[7]["done"])
+
+
+func test_trade_port_is_done_once_built() -> void:
+	var state := Helpers.trading_state()
+	assert_true(Advisor.checklist(state)[6]["done"])
 
 
 func test_metals_done_by_next_assignment_and_not_by_nebula() -> void:
@@ -177,3 +187,63 @@ func test_core_needs_all_four_modules() -> void:
 	state.place(0, 2, 3, "ship_dock")
 	Helpers.finish_construction(state)
 	assert_false(Advisor.checklist(state)[0]["done"])
+
+
+func _set_cash_hours(state: GameState, hours: float) -> void:
+	state.trading.cash = hours * state.trading.hourly_cost(state.crew, state.market.supply_trend(state.hour))
+
+
+func test_no_cash_alert_at_the_start() -> void:
+	assert_false(_alert_ids(Helpers.new_state()).has("cash_low"))
+
+
+func test_cash_low_raises_and_clears() -> void:
+	var state := Helpers.new_state()
+	_set_cash_hours(state, 150.0)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 150 hours")
+	_set_cash_hours(state, 200.0)
+	assert_false(_alert_ids(state).has("cash_low"))
+
+
+func test_cash_low_counts_whole_hours_left() -> void:
+	var state := Helpers.new_state()
+	_set_cash_hours(state, 199.9)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 199 hours")
+	_set_cash_hours(state, 1.5)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 1 hour")
+	_set_cash_hours(state, 0.5)
+	assert_eq(_alert_text(state, "cash_low"), "Cash runs out in 0 hours")
+
+
+func test_cash_has_run_out_at_zero_and_below() -> void:
+	var state := Helpers.new_state()
+	state.trading.cash = 0.0
+	assert_eq(_alert_text(state, "cash_low"), "Cash has run out")
+	state.trading.cash = -500.0
+	assert_eq(_alert_text(state, "cash_low"), "Cash has run out")
+
+
+func test_no_freighter_alert_without_a_freighter() -> void:
+	var ids := _alert_ids(Helpers.new_state())
+	assert_false(ids.has("freighter_coming"))
+	assert_false(ids.has("freighter_waiting"))
+
+
+func test_freighter_coming_counts_the_hours() -> void:
+	var state := Helpers.new_state()
+	state.freighter.status = "coming"
+	state.freighter.hours_left = 43
+	assert_eq(_alert_text(state, "freighter_coming"), "Freighter arrives in 43 hours")
+	state.freighter.hours_left = 1
+	assert_eq(_alert_text(state, "freighter_coming"), "Freighter arrives in 1 hour")
+	assert_false(_alert_ids(state).has("freighter_waiting"))
+
+
+func test_freighter_waiting_says_when_it_leaves() -> void:
+	var state := Helpers.new_state()
+	state.freighter.status = "waiting"
+	state.freighter.hours_left = 30
+	assert_eq(_alert_text(state, "freighter_waiting"), "Freighter is waiting for the trade port, leaves in 30 hours")
+	state.freighter.hours_left = 1
+	assert_eq(_alert_text(state, "freighter_waiting"), "Freighter is waiting for the trade port, leaves in 1 hour")
+	assert_false(_alert_ids(state).has("freighter_coming"))

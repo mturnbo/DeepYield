@@ -15,6 +15,7 @@ const MODEL_SCRIPTS := {
 	"electrolysis_plant": "res://design/modules/electrolysis_plant.gd",
 	"habitat": "res://design/modules/habitat_module.gd",
 	"junction": "res://design/modules/reinforcing_junction.gd",
+	"trade_port": "res://design/modules/trade_port.gd",
 }
 const FRAME_SCRIPT := "res://design/modules/frame_piece.gd"
 const ICE_SCRIPT := "res://design/modules/ice_chunk.gd"

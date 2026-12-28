@@ -1,0 +1,65 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/ui/trade_screen.gd" id="1_trade"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.06, 0.08, 0.14, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="TradeScreen" type="PanelContainer"]
+visible = false
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_trade")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="List" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Margin/List"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/List/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FREIGHTER DOCKED"
+
+[node name="Cash" type="Label" parent="Margin/List/Header"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/List"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="Rows" type="GridContainer" parent="Margin/List/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+columns = 7
+
+[node name="Totals" type="VBoxContainer" parent="Margin/List"]
+layout_mode = 2
+
+[node name="Reason" type="Label" parent="Margin/List"]
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/List"]
+layout_mode = 2
+alignment = 2
+
+[node name="Trade" type="Button" parent="Margin/List/Buttons"]
+layout_mode = 2
+text = "Trade"
+
+[node name="Away" type="Button" parent="Margin/List/Buttons"]
+layout_mode = 2
+text = "Send away"

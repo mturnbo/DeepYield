@@ -22,6 +22,9 @@ var life: LifeSupport
 var comets: Comets
 var fleet: Fleet
 var production: Production
+var market: Market
+var trading: Trading
+var freighter: Freighter
 var cradle_ice := 0.0
 var ice_delivered := false
 var first_all_on_platform_hour := -1
@@ -40,6 +43,9 @@ func _init(game_balance: Dictionary, seed: int) -> void:
 	life = LifeSupport.new(balance)
 	comets = Comets.new(balance["comets"], rng)
 	production = Production.new(balance)
+	market = Market.new(balance["trade"], seed)
+	trading = Trading.new(balance["trade"])
+	freighter = Freighter.new(balance["trade"], seed)
 	fleet = Fleet.new(balance, int(balance["start"]["mining_ships"]))
 	crew = int(balance["start"]["crew"])
 	robots = int(balance["start"]["robots"])
@@ -79,6 +85,9 @@ func to_save() -> Dictionary:
 func step() -> void:
 	if outcome != "":
 		return
+	if freighter.status == "docked":
+		return
+	_charge_running_costs()
 	_step_construction()
 	if power.step(layout, storage, crew) == "energy":
 		outcome = "collapsed"
@@ -99,6 +108,8 @@ func step() -> void:
 		first_all_on_platform_hour = hour
 	hour += 1
 	_check_goal()
+	if outcome == "":
+		freighter.step(trade_port_running(), market, hour)
 
 
 func can_place(kind: String) -> bool:
@@ -211,6 +222,24 @@ func cancel_repair(ship_id: int) -> String:
 	return ""
 
 
+func dump_cargo(ship_id: int) -> String:
+	var ship_now := fleet.ship(ship_id)
+	if ship_now == null:
+		return "No such ship"
+	if ship_now.state != "docked" or not ship_now.waiting_for_room:
+		return "That ship isn't waiting to unload"
+	ship_now.cargo.clear()
+	ship_now.waiting_for_room = false
+	return ""
+
+
+func trade_port_running() -> bool:
+	for node in layout.built_nodes("trade_port"):
+		if is_running(node.id):
+			return true
+	return false
+
+
 func cradle_capacity() -> float:
 	return float(balance["comets"]["cradle"]) * layout.built_nodes("electrolysis_plant").size()
 
@@ -238,6 +267,8 @@ func queue_item(building: String, item: String) -> String:
 		return "No such building"
 	if not balance["recipes"][building].has(item) or item == "ship_repair":
 		return building.capitalize() + " can't make that"
+	if item == "trade_port" and _has_trade_port():
+		return "You only need one trade port"
 	production.queues[building].append(item)
 	return ""
 
@@ -269,7 +300,12 @@ func _plain_parts() -> Dictionary:
 	return {
 		"storage": storage, "stock": stock, "construction": construction, "power": power,
 		"life": life, "comets": comets, "production": production,
+		"market": market, "trading": trading, "freighter": freighter,
 	}
+
+
+func _charge_running_costs() -> void:
+	trading.charge(crew, market.supply_trend(hour))
 
 
 func _check_goal() -> void:
@@ -315,6 +351,16 @@ func _finish_job(job: Dictionary) -> void:
 		repaired.repair_requested = false
 	else:
 		assembled[item] = assembled.get(item, 0) + 1
+
+
+func _has_trade_port() -> bool:
+	if production.queues["assembly"].has("trade_port"):
+		return true
+	if production.current["assembly"].get("item", "") == "trade_port":
+		return true
+	if assembled.get("trade_port", 0) > 0:
+		return true
+	return layout.nodes.any(func(node: PlatformNode) -> bool: return node.kind == "trade_port")
 
 
 func _any_dock_running() -> bool:

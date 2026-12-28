@@ -145,6 +145,35 @@ func test_missing_storage_keeps_cargo() -> void:
 	assert_eq(state.storage.amount("hydrogen"), 20.0)
 
 
+func test_dumping_cargo_lets_a_stuck_ship_leave() -> void:
+	var state := _built_starter()
+	state.storage.add("aluminum", 30.0)
+	var ship := state.fleet.ship(0)
+	ship.cargo = {"aluminum": 7.0}
+	assert_eq(state.assign_ship(0, "nebula", ["hydrogen"]), "")
+	_step(state, 10)
+	assert_eq(ship.state, "docked")
+	assert_true(ship.waiting_for_room)
+	assert_eq(state.dump_cargo(0), "")
+	assert_true(ship.cargo.is_empty())
+	assert_false(ship.waiting_for_room)
+	_step(state, 1)
+	assert_eq(ship.state, "outbound")
+	assert_eq(ship.destination, "nebula")
+
+
+func test_dump_cargo_refusals() -> void:
+	var state := _built_starter()
+	var ship := state.fleet.ship(0)
+	ship.cargo = {"iron": 5.0}
+	assert_eq(state.dump_cargo(0), "That ship isn't waiting to unload")
+	ship.state = "outbound"
+	ship.waiting_for_room = true
+	assert_eq(state.dump_cargo(0), "That ship isn't waiting to unload")
+	assert_eq(ship.cargo, {"iron": 5.0})
+	assert_eq(state.dump_cargo(99), "No such ship")
+
+
 func test_assignment_change_mid_trip() -> void:
 	var state := _built_starter()
 	state.assign_ship(0, "asteroids", ["iron", "nickel"])

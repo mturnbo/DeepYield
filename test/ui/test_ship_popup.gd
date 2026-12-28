@@ -218,6 +218,43 @@ func test_repair_button_flow() -> void:
 	assert_true(popup._repair_button.disabled)
 
 
+func test_dump_cargo_button_shows_only_on_a_waiting_docked_ship() -> void:
+	popup.open(0)
+	assert_false(_find(popup, "Button", "Dump cargo").visible)
+	_ship().cargo = {"iron": 10.0}
+	_ship().waiting_for_room = true
+	popup.refresh()
+	assert_true(_find(popup, "Button", "Dump cargo").visible)
+	_ship().state = "outbound"
+	popup.refresh()
+	assert_false(_find(popup, "Button", "Dump cargo").visible)
+
+
+func test_dump_cargo_button_empties_the_cargo_and_hides() -> void:
+	_ship().cargo = {"iron": 10.0}
+	_ship().waiting_for_room = true
+	popup.open(0)
+	var button: Button = _find(popup, "Button", "Dump cargo")
+	button.pressed.emit()
+	assert_true(_ship().cargo.is_empty())
+	assert_false(button.visible)
+	assert_not_null(_find(popup, "Label", "Cargo: empty"))
+	assert_not_null(_find(popup, "Label", "Docked"))
+
+
+func test_dumping_while_paused_updates_the_alerts_and_fleet_row_at_once() -> void:
+	_ship().cargo = {"iron": 10.0}
+	_ship().waiting_for_room = true
+	hud.refresh()
+	popup.open(0)
+	assert_eq(game.clock.speed, "paused")
+	assert_true(hud._alerts.has_node("ships_waiting"))
+	assert_eq(hud._fleet_buttons[0].text, "Ship 1 · Waiting to unload · 100%")
+	_find(popup, "Button", "Dump cargo").pressed.emit()
+	assert_false(hud._alerts.has_node("ships_waiting"))
+	assert_eq(hud._fleet_buttons[0].text, "Ship 1 · Docked · 100%")
+
+
 func test_close_button_and_escape() -> void:
 	popup.open(0)
 	popup.close()
@@ -277,11 +314,11 @@ func test_fleet_list_stays_inside_the_window_with_ten_ships() -> void:
 	game.stepped.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var scroll: ScrollContainer = hud.get_node("SidePanel/Margin/List/FleetScroll")
+	var scroll: ScrollContainer = hud.get_node("SidePanel/Margin/Scroll")
 	var viewport_height := get_viewport().get_visible_rect().size.y
 	assert_lte(scroll.get_global_rect().end.y, viewport_height)
 	assert_gt(scroll.get_global_rect().size.y, 0.0)
-	assert_eq(scroll.get_child(0).get_child_count(), 10)
+	assert_eq(hud._fleet.get_child_count(), 10)
 	assert_gt(scroll.get_child(0).get_combined_minimum_size().y, scroll.size.y)
 
 

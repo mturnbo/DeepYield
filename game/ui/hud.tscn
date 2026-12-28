@@ -68,33 +68,31 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="List" type="VBoxContainer" parent="SidePanel/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="SidePanel/Margin"]
 layout_mode = 2
+horizontal_scroll_mode = 0
 
-[node name="AlertsTitle" type="Label" parent="SidePanel/Margin/List"]
+[node name="List" type="VBoxContainer" parent="SidePanel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AlertsTitle" type="Label" parent="SidePanel/Margin/Scroll/List"]
 layout_mode = 2
 text = "Alerts"
 
-[node name="Alerts" type="VBoxContainer" parent="SidePanel/Margin/List"]
+[node name="Alerts" type="VBoxContainer" parent="SidePanel/Margin/Scroll/List"]
 layout_mode = 2
 
-[node name="ChecklistTitle" type="Label" parent="SidePanel/Margin/List"]
+[node name="ChecklistTitle" type="Label" parent="SidePanel/Margin/Scroll/List"]
 layout_mode = 2
 text = "Checklist"
 
-[node name="Checklist" type="VBoxContainer" parent="SidePanel/Margin/List"]
+[node name="Checklist" type="VBoxContainer" parent="SidePanel/Margin/Scroll/List"]
 layout_mode = 2
 
-[node name="FleetTitle" type="Label" parent="SidePanel/Margin/List"]
+[node name="FleetTitle" type="Label" parent="SidePanel/Margin/Scroll/List"]
 layout_mode = 2
 text = "Fleet"
 
-[node name="FleetScroll" type="ScrollContainer" parent="SidePanel/Margin/List"]
-custom_minimum_size = Vector2(0, 70)
+[node name="Fleet" type="VBoxContainer" parent="SidePanel/Margin/Scroll/List"]
 layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Fleet" type="VBoxContainer" parent="SidePanel/Margin/List/FleetScroll"]
-layout_mode = 2
-size_flags_horizontal = 3

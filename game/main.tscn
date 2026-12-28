@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://design/space/iso_camera_rig.gd" id="2_rig"]
@@ -10,6 +10,7 @@
 
 [ext_resource type="Script" path="res://game/view/placement_tool.gd" id="8_placement"]
 [ext_resource type="Script" path="res://game/view/fleet_view.gd" id="10_fleet"]
+[ext_resource type="Script" path="res://game/view/freighter_view.gd" id="20_freighter"]
 [ext_resource type="PackedScene" path="res://game/ui/build_menu.tscn" id="9_menu"]
 [ext_resource type="PackedScene" path="res://game/ui/hud.tscn" id="11_hud"]
 [ext_resource type="Script" path="res://game/view/world_picker.gd" id="12_picker"]
@@ -19,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://game/ui/opening_screen.tscn" id="16_opening"]
 [ext_resource type="Script" path="res://game/ui/confirm.gd" id="17_confirm"]
 [ext_resource type="Script" path="res://game/ui/confirm_guard.gd" id="18_guard"]
+[ext_resource type="PackedScene" path="res://game/ui/trade_screen.tscn" id="19_trade"]
 
 [sub_resource type="Environment" id="Environment_space"]
 background_mode = 1
@@ -86,6 +88,9 @@ script = ExtResource("7_platform")
 [node name="FleetView" type="Node3D" parent="."]
 script = ExtResource("10_fleet")
 
+[node name="FreighterView" type="Node3D" parent="."]
+script = ExtResource("20_freighter")
+
 [node name="PlacementTool" type="Node3D" parent="."]
 script = ExtResource("8_placement")
 
@@ -101,6 +106,8 @@ script = ExtResource("12_picker")
 [node name="ModulePanel" parent="UI" instance=ExtResource("13_panel")]
 
 [node name="ShipPopup" parent="UI" instance=ExtResource("14_popup")]
+
+[node name="TradeScreen" parent="UI" instance=ExtResource("19_trade")]
 
 [node name="EndScreen" parent="UI" instance=ExtResource("15_end")]
 

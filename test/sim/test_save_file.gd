@@ -44,7 +44,7 @@ func test_reads_back_what_was_written() -> void:
 	assert_eq(result["data"].get("a"), 1.0 / 3.0)
 	assert_eq(result["data"].get("n"), 5)
 	assert_eq(typeof(result["data"].get("n")), TYPE_INT)
-	assert_eq(result["data"].get("version"), 1)
+	assert_eq(result["data"].get("version"), SaveFile.VERSION)
 
 
 func test_no_file() -> void:
@@ -91,9 +91,18 @@ func test_both_damaged() -> void:
 	assert_true(FileAccess.file_exists(PATH + ".bak"))
 
 
+func test_version_1_is_still_read() -> void:
+	_put(PATH, SaveFile.encode({"version": 1, "n": 1}))
+	_assert_reads_the_first_write(SaveFile.new(PATH))
+
+
+func test_current_version_is_2() -> void:
+	assert_eq(SaveFile.VERSION, 2)
+
+
 func test_newer_version() -> void:
 	var file := _write_twice()
-	_put(PATH, SaveFile.encode({"version": 2}))
+	_put(PATH, SaveFile.encode({"version": SaveFile.VERSION + 1}))
 	var result := file.read()
 	assert_eq(result["status"], "newer")
 	assert_eq(result["data"], {})

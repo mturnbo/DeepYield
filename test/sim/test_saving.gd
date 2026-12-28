@@ -7,7 +7,8 @@ const NOT_SAVED := {
 	"Construction": ["_robots_per_job"], "Power": ["_modules", "_power", "_arrival_ship_mw"],
 	"LifeSupport": ["_beds_per_habitat", "_places_per_plant", "_people_per_ice", "_person_hours_per_nitrogen"],
 	"Comets": ["_in_reach", "_forecast"], "Fleet": ["_mining", "_comets"], "MiningShip": [],
-	"Production": ["_refinery", "_recipes"],
+	"Production": ["_refinery", "_recipes"], "Market": ["_trade"], "Trading": ["_trade"],
+	"Freighter": ["_trade"],
 }
 
 
@@ -112,6 +113,54 @@ func test_continues_on_hydrogen() -> void:
 	_assert_plays_out_the_same(state, 300)
 
 
+func _called_freighter() -> GameState:
+	var state := Helpers.trading_state()
+	state.stock.add("platinum", 30.0)
+	assert_eq(state.trading.call_freighter(state), "")
+	return state
+
+
+func test_continues_with_a_freighter_coming() -> void:
+	var state := _called_freighter()
+	_step(state, 10)
+	assert_eq(state.freighter.status, "coming")
+	_assert_plays_out_the_same(state, 300)
+
+
+func test_continues_with_a_freighter_waiting() -> void:
+	var state := _called_freighter()
+	state.crew = 3
+	_step(state, state.freighter.hours_left + 5)
+	assert_eq(state.freighter.status, "waiting")
+	_assert_plays_out_the_same(state, 300)
+
+
+func test_continues_with_a_freighter_docked() -> void:
+	var state := Helpers.trading_state()
+	Helpers.dock_freighter(state)
+	var continued := _continued(state)
+	assert_eq_deep(continued.to_save(), state.to_save())
+	state.freighter.leave()
+	continued.freighter.leave()
+	_step(state, 300)
+	_step(continued, 300)
+	assert_eq_deep(continued.to_save(), state.to_save())
+
+
+func test_a_save_from_before_trading_plays_on() -> void:
+	var data := _finished_starter().to_save()
+	data.erase("market")
+	data.erase("freighter")
+	data.erase("trading")
+	var continued := GameState.from_save(Balance.load_default(), 1, data)
+	assert_eq(continued.trading.cash, 12000.0)
+	assert_eq(continued.freighter.status, "")
+	var hour := continued.hour
+	_step(continued, 100)
+	assert_eq(continued.hour, hour + 100)
+	assert_eq(continued.outcome, "")
+
+
 func test_whole_numbers_stay_whole() -> void:
 	var state := Helpers.new_state()
 	Helpers.place_starter(state)
@@ -156,6 +205,8 @@ func test_every_value_is_saved_or_listed_as_not_saved() -> void:
 		"Storage": state.storage, "Stock": state.stock, "Construction": state.construction,
 		"Power": state.power, "LifeSupport": state.life, "Comets": state.comets,
 		"Fleet": state.fleet, "MiningShip": state.fleet.ship(0), "Production": state.production,
+		"Market": state.market, "Trading": state.trading,
+		"Freighter": state.freighter,
 	}
 	for part_name in parts:
 		var part: Object = parts[part_name]

@@ -14,12 +14,13 @@
     "factory": {"power_mw": 5, "crewed": true}, "assembly": {"power_mw": 5, "crewed": true},
     "gas_storage": {"power_mw": 1, "crewed": false}, "metal_storage": {"power_mw": 1, "crewed": false},
     "electrolysis_plant": {"power_mw": 7, "crewed": true}, "habitat": {"power_mw": 4, "crewed": false},
-    "junction": {"power_mw": 0, "crewed": false}
+    "junction": {"power_mw": 0, "crewed": false},
+    "trade_port": {"power_mw": 3, "crewed": true}
   },
   "power": {"generator_mw": 60, "frame_piece_mw": 0.1, "fuel_core_mwh": 86400, "mwh_per_hydrogen": 150,
             "battery_hours": 12, "battery_speed": 0.5,
-            "operator_priority": ["electrolysis_plant", "ship_dock", "refinery", "assembly", "factory", "command"],
-            "shutdown_order": ["command", "factory", "assembly", "refinery", "ship_dock", "metal_storage", "gas_storage", "habitat", "electrolysis_plant"]},
+            "operator_priority": ["electrolysis_plant", "ship_dock", "refinery", "assembly", "trade_port", "factory", "command"],
+            "shutdown_order": ["command", "factory", "trade_port", "assembly", "refinery", "ship_dock", "metal_storage", "gas_storage", "habitat", "electrolysis_plant"]},
   "storage": {"gas_storage": {"hydrogen": 60, "helium": 60, "nitrogen": 60},
               "metal_storage": {"iron": 30, "nickel": 30, "magnesium": 30, "silicon": 30, "aluminum": 30, "platinum": 30, "palladium": 30}},
   "mining": {"load": 20, "caps": {"argon": 1, "platinum": 2, "palladium": 3},
@@ -29,7 +30,7 @@
   "comets": {"first_arrival": [400, 600], "gap": [1500, 2500], "in_reach": 200, "forecast": 400, "distance": [1.0, 2.0],
              "out": 30, "carve": 10, "tow_divisor": 6000, "chunks": [1000, 2000, 3000], "cradle": 3000, "wear": 0.01, "passes": 12},
   "life": {"plant_capacity": 32, "habitat_beds": 20, "people_per_ice": 12, "person_hours_per_nitrogen": 100},
-  "refinery": {"rate": 2, "argon_every": 30, "argon_metals": ["magnesium", "aluminum"]},
+  "refinery": {"rate": 2, "limit": 60, "argon_every": 30, "argon_metals": ["magnesium", "aluminum"]},
   "recipes": {
     "factory": {"frame_piece": {"takes": {"iron": 4, "nickel": 1}, "hours": 4},
                 "module_part": {"takes": {"iron": 3, "aluminum": 1, "silicon": 1}, "hours": 4}},
@@ -39,10 +40,23 @@
                  "metal_storage": {"takes": {"module_part": 8}, "hours": 30},
                  "fusion_generator": {"takes": {"module_part": 14, "palladium": 3}, "hours": 60},
                  "junction": {"takes": {"module_part": 2}, "hours": 10},
+                 "trade_port": {"takes": {"module_part": 10, "nickel": 4}, "hours": 50},
                  "mining_ship": {"takes": {"module_part": 6, "magnesium": 4, "silicon": 2}, "hours": 40},
                  "robot": {"takes": {"module_part": 2, "silicon": 2}, "hours": 16},
                  "ship_repair": {"takes": {"module_part": 1}, "hours": 10}}
   },
-  "alerts": {"reserve_low_hours": 200, "fuel_low_hours": 200},
-  "goal_comet": 2
+  "alerts": {"reserve_low_hours": 200, "fuel_low_hours": 200, "cash_low_hours": 200},
+  "goal_comet": 2,
+  "trade": {
+    "prices": {"platinum": 240, "palladium": 200, "nickel": 22, "aluminum": 20, "silicon": 18, "magnesium": 12, "iron": 10, "helium": 14, "nitrogen": 8, "hydrogen": 6},
+    "refined_markup": 1.5, "trend": 0.05, "supply_trend": 0.06,
+    "wander": 0.25, "wave_hours": [[300, 500], [120, 200]], "wave_shares": [0.7, 0.3],
+    "fee": 0.045, "crew_share": 0.005,
+    "starting_cash": 12000, "crew_cost": 1.0, "crew_supplies": 0.5,
+    "keep": {"iron": 40, "silicon": 25, "aluminum": 20, "magnesium": 12, "nickel": 10, "platinum": 4, "palladium": 3, "helium": 0, "hydrogen": 60, "nitrogen": 60},
+    "call_minimum": 3000, "arrival": [40, 60], "wait_hours": 48,
+    "cargo": {"module_part": {"amount": [5, 15], "price": 130}, "robot": {"amount": [0, 2], "price": 500},
+              "materials": {"choices": ["hydrogen", "nitrogen", "argon", "iron", "nickel", "magnesium", "silicon", "aluminum"],
+                            "count": 3, "amount": [10, 20], "markup": 2, "argon_price": 40}}
+  }
 }

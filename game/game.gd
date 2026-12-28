@@ -15,6 +15,7 @@ var save_path := ""
 var run_active := false
 var save_failed := false
 var _speed_before_pause := "normal"
+var _speed_before_visit := "paused"
 
 
 func _enter_tree() -> void:
@@ -52,6 +53,9 @@ func _process(delta: float) -> void:
 		state.step()
 		if state.hour % 24 == 0:
 			save_run()
+		if state.freighter.status == "docked":
+			_pause_for_visit()
+			break
 	if state.outcome != "":
 		_delete_finished_save()
 	sub_hour = clock.pending_fraction()
@@ -60,10 +64,25 @@ func _process(delta: float) -> void:
 
 
 func set_speed(speed: String) -> void:
+	if speed != "paused" and state.freighter.status == "docked":
+		return
 	if speed != "paused":
 		_speed_before_pause = speed
 	clock.speed = speed
 	speed_changed.emit()
+
+
+func finish_visit() -> void:
+	set_speed(_speed_before_visit)
+	_speed_before_visit = "paused"
+	stepped.emit()
+
+
+func _pause_for_visit() -> void:
+	if clock.speed == "paused":
+		return
+	_speed_before_visit = clock.speed
+	set_speed("paused")
 
 
 func saved_run() -> Dictionary:
@@ -107,6 +126,7 @@ func end_run() -> void:
 	state.end_run()
 	_delete_finished_save()
 	$UI/EndScreen.refresh()
+	$UI/TradeScreen.refresh()
 
 
 func _start_run(new_state: GameState) -> void:
@@ -116,6 +136,7 @@ func _start_run(new_state: GameState) -> void:
 	sub_hour = 0.0
 	keys_locked = false
 	_speed_before_pause = "normal"
+	_speed_before_visit = "paused"
 	run_active = true
 	save_failed = false
 	run_started.emit()

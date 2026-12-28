@@ -350,7 +350,7 @@ func test_refinery_factory_and_assembly_show_refined_stock() -> void:
 	game.state.stock.add("argon", 5.0)
 	game.state.stock.add("module_part", 7.0)
 	panel.open(ids["refinery"])
-	assert_eq(panel._stock_labels["iron"].text, "Iron  12")
+	assert_eq(panel._stock_labels["iron"].text, "Iron  12 / 60")
 	assert_eq(panel._stock_labels["argon"].text, "Argon  5")
 	panel.open(ids["factory"])
 	assert_eq(panel._stock_labels["module_part"].text, "Module part  7")
@@ -360,12 +360,23 @@ func test_refinery_factory_and_assembly_show_refined_stock() -> void:
 	assert_eq(panel._stock_labels["platinum"].text, "Platinum  0")
 
 
+func test_refinery_metal_rows_show_the_limit() -> void:
+	_finish_building()
+	game.state.stock.add("iron", 42.0)
+	game.state.stock.add("argon", 5.0)
+	panel.open(ids["refinery"])
+	assert_eq(panel._stock_labels["iron"].text, "Iron  42 / 60")
+	assert_eq(panel._stock_labels["argon"].text, "Argon  5")
+	panel.open(ids["factory"])
+	assert_eq(panel._stock_labels["iron"].text, "Iron  42")
+
+
 func test_stock_rows_update_in_place() -> void:
 	_finish_building()
 	panel.open(ids["refinery"])
 	game.state.stock.add("nickel", 3.0)
 	panel.refresh()
-	assert_eq(panel._stock_labels["nickel"].text, "Nickel  3")
+	assert_eq(panel._stock_labels["nickel"].text, "Nickel  3 / 60")
 
 
 func test_blocked_queue_shows_the_exact_shortfall() -> void:
@@ -416,3 +427,19 @@ func test_waiting_text_for_a_queued_repair_names_its_parts() -> void:
 	_finish_building()
 	game.state.production.add_repair(0)
 	assert_eq(ModulePanel.waiting_text(game.state, "assembly"), "Waiting for: 1 module part")
+
+
+func test_trade_port_shows_what_it_takes_in_and_puts_out() -> void:
+	game.state.assembled["trade_port"] = 1
+	assert_eq(game.state.place(ids["assembly"], 0, 2, "trade_port"), "")
+	_finish_building()
+	panel.open(game.state.layout.nodes.size() - 1)
+	assert_eq(panel._takes_label.text, "Takes in: Refined metal and gas")
+	assert_eq(panel._puts_label.text, "Puts out: Cash, module parts, robots and supplies")
+
+
+func test_assembly_stock_includes_nickel() -> void:
+	_finish_building()
+	game.state.stock.add("nickel", 4.0)
+	panel.open(ids["assembly"])
+	assert_eq(panel._stock_labels["nickel"].text, "Nickel  4")

@@ -21,6 +21,7 @@ var _title_label: Label
 var _where_label: Label
 var _condition_label: Label
 var _cargo_label: Label
+var _dump_button: Button
 var _assignment_label: Label
 var _next_label: Label
 var _leg_label: Label
@@ -134,6 +135,7 @@ func refresh() -> void:
 	_where_label.text = where_text(ship)
 	_condition_label.text = "Condition %d%%" % condition_percent(ship)
 	_cargo_label.text = cargo_text(ship)
+	_dump_button.visible = ship.state == "docked" and ship.waiting_for_room
 	_assignment_label.text = assignment_text("Assignment", ship.assignment)
 	_next_label.text = assignment_text("Next", ship.next_assignment)
 	_next_label.visible = not ship.next_assignment.is_empty()
@@ -168,6 +170,7 @@ func _rebuild(ship: MiningShip) -> void:
 	_where_label = _add_label(LIGHT)
 	_condition_label = _add_label(LIGHT)
 	_cargo_label = _add_label(LIGHT)
+	_add_dump_button()
 	_leg_label = _add_label(MUTED)
 	_assignment_label = _add_label(MUTED)
 	_next_label = _add_label(MUTED)
@@ -197,6 +200,19 @@ func _add_header(ship: MiningShip) -> void:
 	close_button.pressed.connect(close)
 	row.add_child(close_button)
 	_list.add_child(row)
+
+
+func _add_dump_button() -> void:
+	_dump_button = Button.new()
+	_dump_button.text = "Dump cargo"
+	_dump_button.pressed.connect(_on_dump)
+	_list.add_child(_dump_button)
+
+
+func _on_dump() -> void:
+	_game.state.dump_cargo(_ship_id)
+	_game.get_node("UI/Hud").refresh()
+	refresh()
 
 
 func _add_editor(ship: MiningShip) -> void:

@@ -2,6 +2,7 @@ extends PanelContainer
 ## Shows one selected module: its status, what it takes in and puts out, and by kind
 ## its storage contents, production queue or ice cradle.
 
+const TradePortRows = preload("res://game/ui/trade_port_rows.gd")
 const LIGHT := Color(0.9, 0.92, 0.96)
 const MUTED := Color(0.6, 0.65, 0.75)
 const MINT := Color("7fe8cb")
@@ -15,7 +16,7 @@ const BOTTOM_MARGIN := 12.0
 const STOCK_KEYS := {
 	"refinery": ["iron", "nickel", "magnesium", "silicon", "aluminum", "platinum", "palladium", "argon"],
 	"factory": ["iron", "nickel", "aluminum", "silicon", "module_part", "frame_piece"],
-	"assembly": ["module_part", "silicon", "platinum", "palladium", "magnesium"],
+	"assembly": ["module_part", "silicon", "platinum", "palladium", "magnesium", "nickel"],
 }
 const FLOWS := {
 	"command": {"in": "Nothing", "out": "The suggested build order"},
@@ -29,6 +30,7 @@ const FLOWS := {
 	"electrolysis_plant": {"in": "Comet ice, nitrogen", "out": "Water and air for the crew"},
 	"habitat": {"in": "Water and air from the plant", "out": "Beds for the crew"},
 	"junction": {"in": "—", "out": "—"},
+	"trade_port": {"in": "Refined metal and gas", "out": "Cash, module parts, robots and supplies"},
 }
 
 var _game: Node
@@ -50,6 +52,7 @@ var _remove_buttons: Array[Button] = []
 var _add_buttons := {}
 var _refusal_label: Label
 var _plant_label: Label
+var _trade_rows: TradePortRows
 
 @onready var _scroll: ScrollContainer = $Margin/Scroll
 @onready var _list: VBoxContainer = $Margin/Scroll/List
@@ -174,7 +177,7 @@ func _update_in_place(state: GameState) -> void:
 		_storage_rows[material]["label"].text = _storage_text(state, material)
 		_storage_rows[material]["bar"].value = _storage_fill(state, material)
 	for key in _stock_labels:
-		_stock_labels[key].text = stock_text(state, key)
+		_stock_labels[key].text = _stock_row_text(state, key)
 	if _waiting_label != null:
 		_waiting_label.text = waiting_text(state, state.layout.node(_node_id).kind)
 		_waiting_label.visible = _waiting_label.text != ""
@@ -182,6 +185,8 @@ func _update_in_place(state: GameState) -> void:
 		_job_bar.value = _job_fill(state, state.layout.node(_node_id).kind)
 	if _plant_label != null:
 		_plant_label.text = _plant_text(state)
+	if _trade_rows != null:
+		_trade_rows.refresh()
 
 
 func _rebuild() -> void:
@@ -202,6 +207,8 @@ func _rebuild() -> void:
 			_add_production(state, kind)
 		"electrolysis_plant":
 			_add_plant(state)
+		"trade_port":
+			_add_trade_port()
 
 
 func _clear_content() -> void:
@@ -216,6 +223,7 @@ func _clear_content() -> void:
 	_add_buttons = {}
 	_job_bar = null
 	_plant_label = null
+	_trade_rows = null
 
 
 func _add_label(text: String, color: Color) -> Label:
@@ -269,11 +277,17 @@ func _add_stock(state: GameState, kind: String) -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	for key in STOCK_KEYS[kind]:
 		var label := Label.new()
-		label.text = stock_text(state, key)
+		label.text = _stock_row_text(state, key)
 		label.add_theme_color_override("font_color", LIGHT)
 		grid.add_child(label)
 		_stock_labels[key] = label
 	_list.add_child(grid)
+
+
+func _stock_row_text(state: GameState, key: String) -> String:
+	if state.layout.node(_node_id).kind == "refinery" and Production.METALS.has(key):
+		return "%s / %d" % [stock_text(state, key), int(state.balance["refinery"]["limit"])]
+	return stock_text(state, key)
 
 
 func _add_storage_rows(state: GameState, kind: String) -> void:
@@ -299,6 +313,12 @@ func _add_plant(state: GameState) -> void:
 func _plant_text(state: GameState) -> String:
 	return "Cradle %d / %d u\nSupplying %d of %d people" % [
 		int(state.cradle_ice), int(state.cradle_capacity()), state.life.on_platform, state.crew]
+
+
+func _add_trade_port() -> void:
+	_trade_rows = TradePortRows.new()
+	_list.add_child(_trade_rows)
+	_trade_rows.setup(_game)
 
 
 func _add_production(state: GameState, building: String) -> void:

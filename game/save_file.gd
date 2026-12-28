@@ -1,7 +1,7 @@
 class_name SaveFile
 extends RefCounted
 
-const VERSION := 1
+const VERSION := 2
 const CHECKSUM_BYTES := 32
 
 var _path: String

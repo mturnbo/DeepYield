@@ -25,6 +25,7 @@ func refine(speed: float, storage: Storage, stock: Stock) -> void:
 	if metal == "":
 		return
 	var units := minf(float(_refinery["rate"]) * speed, storage.amount(metal))
+	units = minf(units, _room_for(metal, stock))
 	var argon_every := float(_refinery["argon_every"])
 	if _refinery["argon_metals"].has(metal):
 		units = minf(units, stock.amount("argon") * argon_every)
@@ -63,13 +64,18 @@ func repair_started(ship_id: int) -> bool:
 
 
 func _refinable_metals(stock: Stock) -> Array:
-	if stock.amount("argon") > 0.0:
-		return METALS
+	var has_argon := stock.amount("argon") > 0.0
 	var candidates: Array = []
 	for metal in METALS:
-		if not _refinery["argon_metals"].has(metal):
+		if _room_for(metal, stock) <= 0.0:
+			continue
+		if has_argon or not _refinery["argon_metals"].has(metal):
 			candidates.append(metal)
 	return candidates
+
+
+func _room_for(metal: String, stock: Stock) -> float:
+	return float(_refinery["limit"]) - stock.amount(metal)
 
 
 func _try_start(building: String, stock: Stock) -> void:
