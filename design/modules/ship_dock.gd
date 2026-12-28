@@ -6,9 +6,9 @@ extends "res://design/modules/module_base.gd"
 ## roll-up door that slides up into a housing over the opening and back down, with a
 ## row of blinking lights above it.
 ## With demo_cycle on, the doors open and close in turn so you can watch them.
-## For safety the dock sits on the edge of the platform: it joins exactly one other
-## module, and sits at least 3 frame pieces (45 m) from every other module, which
-## puts its center 75 m or more from theirs.
+## For safety the dock sits on the edge of the platform: it joins up to three other
+## modules, one side always faces open space, and it sits at least 3 frame pieces
+## (45 m) from every other module, which puts its center 75 m or more from theirs.
 ## Distances are in meters.
 
 @export var hangar_across_flats := 27.0:
