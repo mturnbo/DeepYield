@@ -35,6 +35,8 @@ func _ready() -> void:
 	if save_path == "" and get_tree().current_scene == self:
 		save_path = SAVE_PATH
 	run_active = save_path == ""
+	if save_path != "":
+		$UI/OpeningScreen.open()
 
 
 func _notification(what: int) -> void:
@@ -75,6 +77,14 @@ func save_run() -> void:
 		return
 	var data := {"seed": run_seed, "hour": state.hour, "state": state.to_save()}
 	save_failed = not SaveFile.new(save_path).write(data)
+
+
+func save_and_quit() -> void:
+	save_run()
+	if save_failed:
+		$UI/Confirm.ask("This run couldn't be saved. Quit anyway?", "Quit", get_tree().quit)
+		return
+	get_tree().quit()
 
 
 func new_run(seed: int) -> void:
@@ -128,7 +138,7 @@ func _delete_save() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if state.outcome != "":
+	if not run_active or state.outcome != "":
 		return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit or focus is TextEdit:

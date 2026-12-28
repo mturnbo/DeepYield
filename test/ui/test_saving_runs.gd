@@ -136,6 +136,7 @@ func test_end_run_from_the_menu_deletes_the_save() -> void:
 	game.save_run()
 	var popup: PopupMenu = game.get_node("UI/Hud").menu_button.get_popup()
 	popup.id_pressed.emit(game.get_node("UI/Hud").MENU_END_RUN)
+	game.get_node("UI/Confirm").confirmed.emit()
 	assert_eq(_status(), "none")
 
 
