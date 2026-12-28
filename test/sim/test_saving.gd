@@ -2,7 +2,7 @@ extends GutTest
 
 const Helpers = preload("res://test/sim/helpers.gd")
 const NOT_SAVED := {
-	"GameState": ["balance", "rng", "layout", "storage", "stock", "construction", "power", "life", "comets", "fleet", "production", "_arrival_ship"],
+	"GameState": ["balance", "rng", "_arrival_ship"],
 	"PlatformLayout": ["_layout"], "PlatformNode": [], "Storage": ["_balance"], "Stock": [],
 	"Construction": ["_robots_per_job"], "Power": ["_modules", "_power", "_arrival_ship_mw"],
 	"LifeSupport": ["_beds_per_habitat", "_places_per_plant", "_people_per_ice", "_person_hours_per_nitrogen"],
@@ -35,6 +35,16 @@ func _finished_starter() -> GameState:
 func _step(state: GameState, hours: int) -> void:
 	for i in hours:
 		state.step()
+
+
+# A part is an object of the run. Listing its name in NOT_SAVED doesn't excuse it.
+func _is_part(state: GameState, property_name: String) -> bool:
+	return property_name != "rng" and typeof(state.get(property_name)) == TYPE_OBJECT
+
+
+func _assert_part_is_saved(state: GameState, property_name: String, checked: Array) -> void:
+	assert_true(checked.has(state.get(property_name)), "GameState.%s is missing from parts in this test" % property_name)
+	assert_true(state.to_save().has(property_name), "GameState.%s is missing from to_save()" % property_name)
 
 
 func test_continues_during_setup() -> void:
@@ -150,6 +160,10 @@ func test_every_value_is_saved_or_listed_as_not_saved() -> void:
 	for part_name in parts:
 		var part: Object = parts[part_name]
 		for property in part.get_script().get_script_property_list():
-			if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			if not property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				continue
+			if part == state and _is_part(state, property["name"]):
+				_assert_part_is_saved(state, property["name"], parts.values())
+			else:
 				var known: bool = part.SAVED.has(property["name"]) or NOT_SAVED[part_name].has(property["name"])
 				assert_true(known, "%s.%s is neither saved nor listed as not saved" % [part_name, property["name"]])
