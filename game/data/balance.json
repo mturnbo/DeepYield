@@ -14,12 +14,13 @@
     "factory": {"power_mw": 5, "crewed": true}, "assembly": {"power_mw": 5, "crewed": true},
     "gas_storage": {"power_mw": 1, "crewed": false}, "metal_storage": {"power_mw": 1, "crewed": false},
     "electrolysis_plant": {"power_mw": 7, "crewed": true}, "habitat": {"power_mw": 4, "crewed": false},
-    "junction": {"power_mw": 0, "crewed": false}
+    "junction": {"power_mw": 0, "crewed": false},
+    "trade_port": {"power_mw": 3, "crewed": true}
   },
   "power": {"generator_mw": 60, "frame_piece_mw": 0.1, "fuel_core_mwh": 86400, "mwh_per_hydrogen": 150,
             "battery_hours": 12, "battery_speed": 0.5,
-            "operator_priority": ["electrolysis_plant", "ship_dock", "refinery", "assembly", "factory", "command"],
-            "shutdown_order": ["command", "factory", "assembly", "refinery", "ship_dock", "metal_storage", "gas_storage", "habitat", "electrolysis_plant"]},
+            "operator_priority": ["electrolysis_plant", "ship_dock", "refinery", "assembly", "trade_port", "factory", "command"],
+            "shutdown_order": ["command", "factory", "trade_port", "assembly", "refinery", "ship_dock", "metal_storage", "gas_storage", "habitat", "electrolysis_plant"]},
   "storage": {"gas_storage": {"hydrogen": 60, "helium": 60, "nitrogen": 60},
               "metal_storage": {"iron": 30, "nickel": 30, "magnesium": 30, "silicon": 30, "aluminum": 30, "platinum": 30, "palladium": 30}},
   "mining": {"load": 20, "caps": {"argon": 1, "platinum": 2, "palladium": 3},
@@ -39,6 +40,7 @@
                  "metal_storage": {"takes": {"module_part": 8}, "hours": 30},
                  "fusion_generator": {"takes": {"module_part": 14, "palladium": 3}, "hours": 60},
                  "junction": {"takes": {"module_part": 2}, "hours": 10},
+                 "trade_port": {"takes": {"module_part": 10, "nickel": 4}, "hours": 50},
                  "mining_ship": {"takes": {"module_part": 6, "magnesium": 4, "silicon": 2}, "hours": 40},
                  "robot": {"takes": {"module_part": 2, "silicon": 2}, "hours": 16},
                  "ship_repair": {"takes": {"module_part": 1}, "hours": 10}}

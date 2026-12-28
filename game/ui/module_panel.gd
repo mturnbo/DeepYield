@@ -15,7 +15,7 @@ const BOTTOM_MARGIN := 12.0
 const STOCK_KEYS := {
 	"refinery": ["iron", "nickel", "magnesium", "silicon", "aluminum", "platinum", "palladium", "argon"],
 	"factory": ["iron", "nickel", "aluminum", "silicon", "module_part", "frame_piece"],
-	"assembly": ["module_part", "silicon", "platinum", "palladium", "magnesium"],
+	"assembly": ["module_part", "silicon", "platinum", "palladium", "magnesium", "nickel"],
 }
 const FLOWS := {
 	"command": {"in": "Nothing", "out": "The suggested build order"},
@@ -29,6 +29,7 @@ const FLOWS := {
 	"electrolysis_plant": {"in": "Comet ice, nitrogen", "out": "Water and air for the crew"},
 	"habitat": {"in": "Water and air from the plant", "out": "Beds for the crew"},
 	"junction": {"in": "—", "out": "—"},
+	"trade_port": {"in": "Refined metal and gas", "out": "Cash, module parts, robots and supplies"},
 }
 
 var _game: Node

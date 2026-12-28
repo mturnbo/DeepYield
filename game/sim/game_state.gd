@@ -222,6 +222,13 @@ func dump_cargo(ship_id: int) -> String:
 	return ""
 
 
+func trade_port_running() -> bool:
+	for node in layout.built_nodes("trade_port"):
+		if is_running(node.id):
+			return true
+	return false
+
+
 func cradle_capacity() -> float:
 	return float(balance["comets"]["cradle"]) * layout.built_nodes("electrolysis_plant").size()
 
@@ -249,6 +256,8 @@ func queue_item(building: String, item: String) -> String:
 		return "No such building"
 	if not balance["recipes"][building].has(item) or item == "ship_repair":
 		return building.capitalize() + " can't make that"
+	if item == "trade_port" and _has_trade_port():
+		return "You only need one trade port"
 	production.queues[building].append(item)
 	return ""
 
@@ -326,6 +335,16 @@ func _finish_job(job: Dictionary) -> void:
 		repaired.repair_requested = false
 	else:
 		assembled[item] = assembled.get(item, 0) + 1
+
+
+func _has_trade_port() -> bool:
+	if production.queues["assembly"].has("trade_port"):
+		return true
+	if production.current["assembly"].get("item", "") == "trade_port":
+		return true
+	if assembled.get("trade_port", 0) > 0:
+		return true
+	return layout.nodes.any(func(node: PlatformNode) -> bool: return node.kind == "trade_port")
 
 
 func _any_dock_running() -> bool:

@@ -26,6 +26,20 @@ static func finish_construction(state: GameState) -> void:
 		steps += 1
 
 
+static func trading_state() -> GameState:
+	var state := new_state()
+	var ids := place_starter(state)
+	state.assembled["trade_port"] = 1
+	_place(state, ids, "assembly", 0, 2, "trade_port")
+	finish_construction(state)
+	var steps := 0
+	while not state.trade_port_running() and steps < 10:
+		state.step()
+		steps += 1
+	assert(state.trade_port_running())
+	return state
+
+
 static func _place(state: GameState, ids: Dictionary, from_kind: String, port: int, run: int, kind: String) -> int:
 	var result := state.place(ids[from_kind], port, run, kind)
 	assert(result == "", "starter placement of " + kind + " refused: " + result)

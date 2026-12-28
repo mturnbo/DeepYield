@@ -427,3 +427,19 @@ func test_waiting_text_for_a_queued_repair_names_its_parts() -> void:
 	_finish_building()
 	game.state.production.add_repair(0)
 	assert_eq(ModulePanel.waiting_text(game.state, "assembly"), "Waiting for: 1 module part")
+
+
+func test_trade_port_shows_what_it_takes_in_and_puts_out() -> void:
+	game.state.assembled["trade_port"] = 1
+	assert_eq(game.state.place(ids["assembly"], 0, 2, "trade_port"), "")
+	_finish_building()
+	panel.open(game.state.layout.nodes.size() - 1)
+	assert_eq(panel._takes_label.text, "Takes in: Refined metal and gas")
+	assert_eq(panel._puts_label.text, "Puts out: Cash, module parts, robots and supplies")
+
+
+func test_assembly_stock_includes_nickel() -> void:
+	_finish_building()
+	game.state.stock.add("nickel", 4.0)
+	panel.open(ids["assembly"])
+	assert_eq(panel._stock_labels["nickel"].text, "Nickel  4")

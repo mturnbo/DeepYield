@@ -307,3 +307,45 @@ func test_cancel_after_the_repair_started_is_refused() -> void:
 
 func test_cancel_without_a_request_is_refused() -> void:
 	assert_eq(state.cancel_repair(0), "No repair requested")
+
+
+func test_assembly_queues_one_trade_port() -> void:
+	var fresh := Helpers.new_state()
+	assert_eq(fresh.queue_item("assembly", "trade_port"), "")
+	assert_eq(fresh.production.queues["assembly"], ["trade_port"])
+
+
+func test_second_trade_port_refused_while_one_is_queued() -> void:
+	var fresh := Helpers.new_state()
+	fresh.queue_item("assembly", "trade_port")
+	assert_eq(fresh.queue_item("assembly", "trade_port"), "You only need one trade port")
+	assert_eq(fresh.production.queues["assembly"], ["trade_port"])
+
+
+func test_second_trade_port_refused_while_one_is_being_made() -> void:
+	var fresh := Helpers.new_state()
+	fresh.stock.add("module_part", 10.0)
+	fresh.stock.add("nickel", 4.0)
+	fresh.queue_item("assembly", "trade_port")
+	fresh.production.work("assembly", 1.0, fresh.stock)
+	assert_eq(fresh.production.current["assembly"]["item"], "trade_port")
+	assert_eq(fresh.queue_item("assembly", "trade_port"), "You only need one trade port")
+
+
+func test_second_trade_port_refused_while_one_waits_to_be_placed() -> void:
+	var fresh := Helpers.new_state()
+	fresh.assembled["trade_port"] = 1
+	assert_eq(fresh.queue_item("assembly", "trade_port"), "You only need one trade port")
+
+
+func test_second_trade_port_refused_while_one_is_under_construction() -> void:
+	var fresh := Helpers.new_state()
+	var ids := Helpers.place_starter(fresh)
+	fresh.assembled["trade_port"] = 1
+	assert_eq(fresh.place(ids["assembly"], 0, 2, "trade_port"), "")
+	assert_eq(fresh.queue_item("assembly", "trade_port"), "You only need one trade port")
+
+
+func test_second_trade_port_refused_once_one_is_built() -> void:
+	var trading := Helpers.trading_state()
+	assert_eq(trading.queue_item("assembly", "trade_port"), "You only need one trade port")

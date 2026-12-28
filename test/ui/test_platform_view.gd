@@ -55,3 +55,9 @@ func test_factory_and_assembly_use_their_own_models() -> void:
 	for kind in ["factory", "assembly"]:
 		var model: Node3D = autofree(view.make_model(kind))
 		assert_eq(model.get_script().resource_path, "res://design/modules/%s.gd" % kind)
+
+
+func test_trade_port_uses_its_own_model() -> void:
+	var view: Node3D = autofree(PlatformView.new())
+	var model: Node3D = autofree(view.make_model("trade_port"))
+	assert_eq(model.get_script().resource_path, "res://design/modules/trade_port.gd")
