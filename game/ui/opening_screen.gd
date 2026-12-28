@@ -42,10 +42,18 @@ static func _message_text(status: String) -> String:
 
 
 func _build() -> void:
+	_add_title()
 	_message_label = _add_label()
 	_day_label = _add_label()
 	_continue_button = _add_button("Continue", _on_continue)
 	_new_run_button = _add_button("New run", _on_new_run)
+
+
+func _add_title() -> void:
+	var title := _add_label()
+	title.text = "DEEP YIELD"
+	title.add_theme_font_size_override("font_size", 28)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _add_label() -> Label:

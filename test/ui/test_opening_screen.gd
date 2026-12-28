@@ -48,6 +48,11 @@ func _choose_from_menu(id: int) -> void:
 func test_first_time_offers_only_a_new_run() -> void:
 	_open_game()
 	assert_true(opening.visible)
+	var title: Label = opening._list.get_child(0)
+	assert_eq(title.text, "DEEP YIELD")
+	assert_eq(title.get_theme_font_size("font_size"), 28)
+	assert_eq(title.horizontal_alignment, HORIZONTAL_ALIGNMENT_CENTER)
+	assert_true(title.visible)
 	assert_false(opening._continue_button.visible)
 	assert_false(opening._day_label.visible)
 	assert_false(opening._message_label.visible)
