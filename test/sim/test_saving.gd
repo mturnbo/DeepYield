@@ -7,7 +7,7 @@ const NOT_SAVED := {
 	"Construction": ["_robots_per_job"], "Power": ["_modules", "_power", "_arrival_ship_mw"],
 	"LifeSupport": ["_beds_per_habitat", "_places_per_plant", "_people_per_ice", "_person_hours_per_nitrogen"],
 	"Comets": ["_in_reach", "_forecast"], "Fleet": ["_mining", "_comets"], "MiningShip": [],
-	"Production": ["_refinery", "_recipes"],
+	"Production": ["_refinery", "_recipes"], "Market": ["_trade"],
 }
 
 
@@ -156,6 +156,7 @@ func test_every_value_is_saved_or_listed_as_not_saved() -> void:
 		"Storage": state.storage, "Stock": state.stock, "Construction": state.construction,
 		"Power": state.power, "LifeSupport": state.life, "Comets": state.comets,
 		"Fleet": state.fleet, "MiningShip": state.fleet.ship(0), "Production": state.production,
+		"Market": state.market,
 	}
 	for part_name in parts:
 		var part: Object = parts[part_name]

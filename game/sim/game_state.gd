@@ -22,6 +22,7 @@ var life: LifeSupport
 var comets: Comets
 var fleet: Fleet
 var production: Production
+var market: Market
 var cradle_ice := 0.0
 var ice_delivered := false
 var first_all_on_platform_hour := -1
@@ -40,6 +41,7 @@ func _init(game_balance: Dictionary, seed: int) -> void:
 	life = LifeSupport.new(balance)
 	comets = Comets.new(balance["comets"], rng)
 	production = Production.new(balance)
+	market = Market.new(balance["trade"], seed)
 	fleet = Fleet.new(balance, int(balance["start"]["mining_ships"]))
 	crew = int(balance["start"]["crew"])
 	robots = int(balance["start"]["robots"])
@@ -289,6 +291,7 @@ func _plain_parts() -> Dictionary:
 	return {
 		"storage": storage, "stock": stock, "construction": construction, "power": power,
 		"life": life, "comets": comets, "production": production,
+		"market": market,
 	}
 
 

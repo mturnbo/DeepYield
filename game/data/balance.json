@@ -46,5 +46,10 @@
                  "ship_repair": {"takes": {"module_part": 1}, "hours": 10}}
   },
   "alerts": {"reserve_low_hours": 200, "fuel_low_hours": 200},
-  "goal_comet": 2
+  "goal_comet": 2,
+  "trade": {
+    "prices": {"platinum": 240, "palladium": 200, "nickel": 22, "aluminum": 20, "silicon": 18, "magnesium": 12, "iron": 10, "helium": 14, "nitrogen": 8, "hydrogen": 6},
+    "refined_markup": 1.5, "trend": 0.05, "supply_trend": 0.06,
+    "wander": 0.25, "wave_hours": [[300, 500], [120, 200]], "wave_shares": [0.7, 0.3]
+  }
 }
