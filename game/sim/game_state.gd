@@ -211,6 +211,17 @@ func cancel_repair(ship_id: int) -> String:
 	return ""
 
 
+func dump_cargo(ship_id: int) -> String:
+	var ship_now := fleet.ship(ship_id)
+	if ship_now == null:
+		return "No such ship"
+	if ship_now.state != "docked" or not ship_now.waiting_for_room:
+		return "That ship isn't waiting to unload"
+	ship_now.cargo.clear()
+	ship_now.waiting_for_room = false
+	return ""
+
+
 func cradle_capacity() -> float:
 	return float(balance["comets"]["cradle"]) * layout.built_nodes("electrolysis_plant").size()
 

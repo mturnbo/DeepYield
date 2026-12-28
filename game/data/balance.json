@@ -29,7 +29,7 @@
   "comets": {"first_arrival": [400, 600], "gap": [1500, 2500], "in_reach": 200, "forecast": 400, "distance": [1.0, 2.0],
              "out": 30, "carve": 10, "tow_divisor": 6000, "chunks": [1000, 2000, 3000], "cradle": 3000, "wear": 0.01, "passes": 12},
   "life": {"plant_capacity": 32, "habitat_beds": 20, "people_per_ice": 12, "person_hours_per_nitrogen": 100},
-  "refinery": {"rate": 2, "argon_every": 30, "argon_metals": ["magnesium", "aluminum"]},
+  "refinery": {"rate": 2, "limit": 60, "argon_every": 30, "argon_metals": ["magnesium", "aluminum"]},
   "recipes": {
     "factory": {"frame_piece": {"takes": {"iron": 4, "nickel": 1}, "hours": 4},
                 "module_part": {"takes": {"iron": 3, "aluminum": 1, "silicon": 1}, "hours": 4}},

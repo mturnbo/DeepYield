@@ -174,7 +174,7 @@ func _update_in_place(state: GameState) -> void:
 		_storage_rows[material]["label"].text = _storage_text(state, material)
 		_storage_rows[material]["bar"].value = _storage_fill(state, material)
 	for key in _stock_labels:
-		_stock_labels[key].text = stock_text(state, key)
+		_stock_labels[key].text = _stock_row_text(state, key)
 	if _waiting_label != null:
 		_waiting_label.text = waiting_text(state, state.layout.node(_node_id).kind)
 		_waiting_label.visible = _waiting_label.text != ""
@@ -269,11 +269,17 @@ func _add_stock(state: GameState, kind: String) -> void:
 	grid.add_theme_constant_override("h_separation", 16)
 	for key in STOCK_KEYS[kind]:
 		var label := Label.new()
-		label.text = stock_text(state, key)
+		label.text = _stock_row_text(state, key)
 		label.add_theme_color_override("font_color", LIGHT)
 		grid.add_child(label)
 		_stock_labels[key] = label
 	_list.add_child(grid)
+
+
+func _stock_row_text(state: GameState, key: String) -> String:
+	if state.layout.node(_node_id).kind == "refinery" and Production.METALS.has(key):
+		return "%s / %d" % [stock_text(state, key), int(state.balance["refinery"]["limit"])]
+	return stock_text(state, key)
 
 
 func _add_storage_rows(state: GameState, kind: String) -> void:

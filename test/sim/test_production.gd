@@ -65,6 +65,42 @@ func test_refine_takes_only_what_is_left() -> void:
 	assert_eq(state.storage.amount("iron"), 0.0)
 
 
+func test_full_metal_is_skipped_for_the_next_one() -> void:
+	state.stock.add("iron", 60.0)
+	state.storage.add("iron", 20.0)
+	state.storage.add("nickel", 5.0)
+	state.production.refine(1.0, state.storage, state.stock)
+	assert_eq(state.stock.amount("iron"), 60.0)
+	assert_eq(state.stock.amount("nickel"), 2.0)
+	assert_eq(state.storage.amount("iron"), 20.0)
+
+
+func test_refinery_never_passes_the_limit() -> void:
+	state.stock.add("iron", 59.0)
+	state.storage.add("iron", 10.0)
+	state.production.refine(1.0, state.storage, state.stock)
+	assert_eq(state.stock.amount("iron"), 60.0)
+	assert_eq(state.storage.amount("iron"), 9.0)
+
+
+func test_metal_over_the_limit_is_kept_and_not_refined() -> void:
+	state.stock.add("iron", 80.0)
+	state.storage.add("iron", 10.0)
+	state.production.refine(1.0, state.storage, state.stock)
+	assert_eq(state.stock.amount("iron"), 80.0)
+	assert_eq(state.storage.amount("iron"), 10.0)
+
+
+func test_magnesium_at_its_limit_uses_no_argon() -> void:
+	state.stock.add("magnesium", 60.0)
+	state.stock.add("argon", 1.0)
+	state.storage.add("magnesium", 10.0)
+	state.production.refine(1.0, state.storage, state.stock)
+	assert_eq(state.stock.amount("magnesium"), 60.0)
+	assert_eq(state.storage.amount("magnesium"), 10.0)
+	assert_eq(state.stock.amount("argon"), 1.0)
+
+
 func test_factory_makes_module_part() -> void:
 	state.stock.add("iron", 3.0)
 	state.stock.add("aluminum", 1.0)

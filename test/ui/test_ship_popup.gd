@@ -218,6 +218,30 @@ func test_repair_button_flow() -> void:
 	assert_true(popup._repair_button.disabled)
 
 
+func test_dump_cargo_button_shows_only_on_a_waiting_docked_ship() -> void:
+	popup.open(0)
+	assert_false(_find(popup, "Button", "Dump cargo").visible)
+	_ship().cargo = {"iron": 10.0}
+	_ship().waiting_for_room = true
+	popup.refresh()
+	assert_true(_find(popup, "Button", "Dump cargo").visible)
+	_ship().state = "outbound"
+	popup.refresh()
+	assert_false(_find(popup, "Button", "Dump cargo").visible)
+
+
+func test_dump_cargo_button_empties_the_cargo_and_hides() -> void:
+	_ship().cargo = {"iron": 10.0}
+	_ship().waiting_for_room = true
+	popup.open(0)
+	var button: Button = _find(popup, "Button", "Dump cargo")
+	button.pressed.emit()
+	assert_true(_ship().cargo.is_empty())
+	assert_false(button.visible)
+	assert_not_null(_find(popup, "Label", "Cargo: empty"))
+	assert_not_null(_find(popup, "Label", "Docked"))
+
+
 func test_close_button_and_escape() -> void:
 	popup.open(0)
 	popup.close()

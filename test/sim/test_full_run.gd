@@ -31,6 +31,8 @@ func test_scripted_run_reaches_goal() -> void:
 
 
 func _count_ships_blocked_by_aluminum() -> void:
+	if state.stock.amount("aluminum") >= float(state.balance["refinery"]["limit"]):
+		return
 	for each_ship in state.fleet.ships:
 		if each_ship.waiting_for_room and each_ship.cargo.has("aluminum"):
 			aluminum_wait += 1
@@ -72,12 +74,14 @@ func _fetch_ice_when_in_reach() -> void:
 		return
 	if state.fetch_ice(ICE_SHIP, 3000) == "":
 		ice_pass_served = pass_index
+		state.dump_cargo(ICE_SHIP)
 
 
 func _switch_to_hydrogen_when_core_runs_low() -> void:
 	if hydrogen_reassigned or state.power.fuel_core_mwh > 20000.0:
 		return
 	assert_eq(state.assign_ship(2, "nebula", ["hydrogen"]), "")
+	state.dump_cargo(2)
 	hydrogen_reassigned = true
 
 
