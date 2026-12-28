@@ -6,14 +6,19 @@ const UNWRITABLE_PATH := "user://no_such_folder/run.save"
 var game: Node
 var opening: Node
 var confirm: ConfirmationDialog
+var _window_size: Vector2i
 
 
+# The headless window is too small to click anything in it.
 func before_each() -> void:
+	_window_size = get_window().size
+	get_window().size = Vector2i(1152, 648)
 	SaveFile.new(TEST_PATH).delete()
 
 
 func after_each() -> void:
 	SaveFile.new(TEST_PATH).delete()
+	get_window().size = _window_size
 	await get_tree().process_frame
 
 
@@ -43,6 +48,49 @@ func _status() -> String:
 
 func _choose_from_menu(id: int) -> void:
 	game.get_node("UI/Hud").menu_button.get_popup().id_pressed.emit(id)
+
+
+func _press(keycode: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = keycode
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func _click(position: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.position = position
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
+
+
+func _ask_during_a_run() -> void:
+	_open_game()
+	game.new_run(1)
+	await wait_process_frames(2)
+	_choose_from_menu(game.get_node("UI/Hud").MENU_END_RUN)
+
+
+func _fast_button_center() -> Vector2:
+	var button: Button = game.get_node("UI/Hud")._speed_buttons["fast"]
+	var center := button.get_global_rect().get_center()
+	assert_false(Rect2(confirm.position, confirm.size).has_point(center), "the button is behind the dialog")
+	return center
+
+
+func _assert_keys_do_nothing_and_space_cancels() -> void:
+	for keycode in [KEY_P, KEY_1, KEY_2]:
+		_press(keycode)
+		assert_eq(game.clock.speed, "paused", OS.get_keycode_string(keycode))
+		assert_true(confirm.visible)
+	_press(KEY_SPACE)
+	await wait_process_frames(1)
+	assert_eq(game.clock.speed, "paused")
+	assert_false(confirm.visible)
+	assert_eq(game.state.outcome, "")
 
 
 func test_first_time_offers_only_a_new_run() -> void:
@@ -186,3 +234,60 @@ func test_save_and_quit_asks_when_saving_fails() -> void:
 	assert_true(confirm.visible)
 	assert_eq(confirm.dialog_text, "This run couldn't be saved. Quit anyway?")
 	assert_eq(confirm.ok_button_text, "Quit")
+
+
+# Headless can't send a real close request. Godot drops it while a child window is exclusive.
+func test_a_close_request_reaches_the_game_while_a_question_shows() -> void:
+	await _ask_during_a_run()
+	assert_true(confirm.visible)
+	assert_false(confirm.exclusive)
+	game.notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_eq(_status(), "ok")
+	assert_eq(game.state.outcome, "")
+
+
+func test_a_click_outside_a_question_reaches_nothing_behind_it() -> void:
+	await _ask_during_a_run()
+	var placement: Node = game.get_node("PlacementTool")
+	var camera: Node = game.get_node("CameraRig")
+	var zoom: float = camera.zoom
+	placement.start("habitat")
+	var outside := _fast_button_center()
+	for button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_WHEEL_UP]:
+		_click(outside, button)
+		assert_eq(game.clock.speed, "paused")
+		assert_true(placement.placing)
+		assert_eq(camera.zoom, zoom)
+		assert_true(confirm.visible)
+
+
+func test_game_keys_do_nothing_while_a_question_shows() -> void:
+	await _ask_during_a_run()
+	await _assert_keys_do_nothing_and_space_cancels()
+	_press(KEY_P)
+	assert_eq(game.clock.speed, "normal")
+
+
+func test_game_keys_do_nothing_after_a_click_outside_a_question() -> void:
+	await _ask_during_a_run()
+	_click(_fast_button_center())
+	assert_eq(confirm.gui_get_focus_owner(), confirm.get_cancel_button())
+	await _assert_keys_do_nothing_and_space_cancels()
+
+
+func test_enter_and_escape_cancel_after_a_click_outside_a_question() -> void:
+	for keycode in [KEY_ENTER, KEY_ESCAPE]:
+		await _ask_during_a_run()
+		_click(_fast_button_center())
+		_press(keycode)
+		await wait_process_frames(1)
+		assert_false(confirm.visible, OS.get_keycode_string(keycode))
+		assert_eq(game.state.outcome, "")
+
+
+func test_a_click_reaches_the_game_again_once_the_question_is_gone() -> void:
+	await _ask_during_a_run()
+	var outside := _fast_button_center()
+	confirm.hide()
+	_click(outside)
+	assert_eq(game.clock.speed, "fast")

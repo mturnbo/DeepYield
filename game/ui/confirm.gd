@@ -11,6 +11,8 @@ func _ready() -> void:
 	# The dialog needs focus, unlike the other buttons. It goes to Cancel so Space can't lose a run.
 	get_ok_button().focus_mode = Control.FOCUS_ALL
 	get_cancel_button().focus_mode = Control.FOCUS_ALL
+	# Godot drops close requests, Cmd+Q included, while a child window is exclusive.
+	exclusive = false
 
 
 func ask(text: String, ok_text: String, action: Callable) -> void:
