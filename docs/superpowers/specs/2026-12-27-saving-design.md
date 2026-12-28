@@ -73,7 +73,7 @@ The game opens on a small screen over the space view, instead of starting a run:
 ## Approaches
 
 1. **Write down the whole run as it stands (picked, my call).** Every part of the
-   simulation writes its own values to one text file and reads them back. It's a bit of
+   simulation writes its own values to one file and reads them back. It's a bit of
    work for each part, and trading has to add its own, but updates to the game don't break
    it.
 2. **Record the seed and every order, then replay.** The file is tiny, but any change to a
@@ -86,6 +86,8 @@ The game opens on a small screen over the space view, instead of starting a run:
 
 - The file goes in Godot's user folder for the game. Write to a temporary file, then swap
   it in, so a crash during saving can't damage the last good save.
+- Use Godot's binary format (`var_to_bytes`, without objects). Its text formats round
+  decimals slightly, which would make a continued run drift from the original.
 - Numbers that are whole in the game must come back whole.
 - Tests use their own file, never the player's save.
 - The simulation doesn't know about files. It hands over its values and takes them back.
